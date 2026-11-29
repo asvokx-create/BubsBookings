@@ -31,7 +31,7 @@ test("authenticated areas expose stable visual scope wrappers", () => {
 
 test("major public routes share the premium homepage information architecture", () => {
   const header = read("components", "public-site-header.tsx");
-  for (const label of ["Find a Service", "For Providers", "How It Works", "Resources"]) {
+  for (const label of ["Find a Service", "Create a listing", "How It Works", "Guides"]) {
     assert.match(header, new RegExp(label));
   }
   assert.match(header, /<MobileSiteNav \/>/);

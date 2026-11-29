@@ -25,3 +25,31 @@ test("guides and homepage explain current marketplace, partner, and payout behav
   assert.match(homePage, /Partner Program/);
   assert.match(homePage, /\["Partner Program", "\/partners"\]/);
 });
+
+test("provider guides distinguish optional hourly estimates from approved tracked billing", async () => {
+  const guides = await readFile(new URL("../lib/guides.ts", import.meta.url), "utf8");
+  const start = guides.split('slug: "provider-getting-started-guide"')[1].split('slug: "how-provider-booking-requests-and-quotes-work"')[0];
+  const bookings = guides.split('slug: "how-provider-booking-requests-and-quotes-work"')[1].split('slug: "provider-payments-fees-and-payouts-explained"')[0];
+  assert.match(start, /labor-cost preview are optional, not a minimum purchase or billing limit/);
+  assert.match(bookings, /separate maximum work-time limit/);
+  assert.match(bookings, /rounded up once to the next minute/);
+  assert.match(bookings, /Starting the timer does not charge/);
+  assert.match(bookings, /48-hour payout review begins only after payment is confirmed/);
+  assert.match(bookings, /Complete fixed-price or legacy prepaid bookings/);
+});
+
+test("payment guide and acquisition page distinguish prepaid and tracked project payment timing", async () => {
+  const [guides, acquisition, article] = await Promise.all([
+    readFile(new URL("../lib/guides.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/providers/join/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/guides/[slug]/page.tsx", import.meta.url), "utf8"),
+  ]);
+  const payments = guides.split('slug: "provider-payments-fees-and-payouts-explained"')[1].split('slug: "provider-availability-calendar-and-service-locations"')[0];
+  assert.match(payments, /fixed-price and legacy prepaid bookings/);
+  assert.match(payments, /submit one final timesheet, and wait for the customer to approve it before payment/);
+  assert.match(payments, /provider booking fee and cap apply once per project/);
+  assert.match(payments, /48-hour review starts after work is marked complete; for new tracked hourly projects, it starts only after confirmed payment/);
+  assert.match(acquisition, /tracked hourly projects use an approved work limit and are paid through Stripe after final timesheet approval/);
+  assert.match(acquisition, /review starts only after confirmed payment/);
+  assert.match(article, /href="\/payment-billing"/);
+});

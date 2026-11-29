@@ -63,10 +63,10 @@ test("homepage has the focused seven-section structure and truthful provider pro
 
 test("desktop navigation matches the premium public information architecture", () => {
   const home = read("app", "page.tsx");
-  assert.match(home, />Find a Service<\/Link>/);
-  assert.match(home, />For Providers<\/Link>/);
+  assert.doesNotMatch(home, />Find a Service<\/Link>/);
+  assert.match(home, />Create a listing<\/Link>/);
   assert.match(home, />How It Works<\/Link>/);
-  assert.match(home, />Resources<\/Link>/);
+  assert.match(home, />Guides<\/Link>/);
   assert.doesNotMatch(home, /premium-header-search|aria-label="Search services"/);
 });
 
@@ -93,4 +93,17 @@ test("responsive homepage has deliberate tablet and phone layouts", () => {
   assert.match(css, /@media \(max-width: 767px\)[\s\S]*?\.premium-category-row \{ display: flex/);
   assert.match(css, /@media \(max-width: 767px\)[\s\S]*?\.premium-listing-grid \{ grid-template-columns: 1fr/);
   assert.match(css, /@media \(max-width: 359px\)[\s\S]*?\.premium-service-card \{ grid-template-columns: 1fr/);
+});
+
+test("homepage clear filters is conditional and retains geographical context", () => {
+  const home = read("app", "page.tsx");
+  const mobile = read("components", "mobile-site-nav.tsx");
+  assert.match(home, /hasSearchFilters && <Link href=\{nearbyServicesHref\}>Clear filters/);
+  assert.match(home, /nearbyParams = new URLSearchParams\(\{ radius: String\(radius\) \}\)/);
+  assert.match(home, /nearbyParams\.set\("location", location\)/);
+  assert.doesNotMatch(home, />Browse all services </);
+  assert.match(home, /<MobileSiteNav home \/>/);
+  assert.match(mobile, /links\.filter\(\(\[, href\]\) => !home \|\| href !== "\/#nearby-listings"\)/);
+  assert.match(mobile, /\["Create a listing", "\/providers\/join"\]/);
+  assert.match(mobile, /\["Guides", "\/guides"\]/);
 });

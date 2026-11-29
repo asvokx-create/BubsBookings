@@ -121,13 +121,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div className="narrow-mobile-header site-container flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
             <Link href="/" aria-label="BubsBookings home" className="premium-header-logo flex min-w-0 items-center gap-2.5"><BrandLockup priority /></Link>
             <nav aria-label="Primary navigation" className="premium-desktop-nav hidden items-center lg:flex">
-              <Link href="/#nearby-listings">Find a Service</Link>
-              <Link href="/providers/join">For Providers</Link>
+              <Link href="/providers/join">Create a listing</Link>
               <Link href="/#how-it-works">How It Works</Link>
-              <Link href="/guides">Resources</Link>
+              <Link href="/guides">Guides</Link>
             </nav>
             <div className="premium-header-actions flex items-center gap-2">
-              <MobileSiteNav />
+              <MobileSiteNav home />
               <div className="home-header-account"><AccountNav /></div>
             </div>
           </div>
@@ -172,7 +171,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <section id="nearby-listings" className="premium-featured site-container scroll-mt-6 px-4 sm:px-6" aria-labelledby="featured-services-heading">
         <div className="premium-section-heading">
           <div><h2 id="featured-services-heading" tabIndex={-1}>{resultsHeading}</h2></div>
-          <Link href={nearbyServicesHref}>Browse all services <UiIcon name="arrow-right" /></Link>
+          {hasSearchFilters && <Link href={nearbyServicesHref}>Clear filters <UiIcon name="arrow-right" /></Link>}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Service delivery filter">
           {(["ALL", "IN_PERSON", "REMOTE"] as const).map((value) => <Link key={value} href={marketplaceHref({ delivery: value })} aria-current={initialDelivery === value ? "page" : undefined} className={`marketplace-delivery-choice min-h-11 rounded-full border px-5 py-3 text-sm font-bold ${initialDelivery === value ? "border-[#183126] bg-[#183126] text-white" : "border-[#183126]/12 bg-white"}`}>{value === "ALL" ? "All services" : deliveryLabel(value)}</Link>)}
