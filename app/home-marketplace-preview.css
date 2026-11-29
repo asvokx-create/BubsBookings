@@ -166,8 +166,6 @@ html[data-theme="dark"] .marketplace-cover-fallback .marketplace-cover-symbol { 
     min-height: 3.5rem;
     min-width: 0;
     padding-inline: .75rem;
-    border: 1px solid rgba(24, 49, 38, .12);
-    background: #edf3e9;
   }
   .marketplace-hero .home-search-location .location-filter-city > summary { flex: 1; }
   .marketplace-hero .home-search-location .location-filter-city > summary > span {
@@ -188,25 +186,7 @@ html[data-theme="dark"] .marketplace-cover-fallback .marketplace-cover-symbol { 
     color: #183126 !important;
   }
   .marketplace-hero .home-search-remote { min-height: 3.5rem; }
-  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-city > summary,
-  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-radius {
-    border-color: #496453 !important;
-    background: #273d30;
-    color: #edf3ef;
-  }
-  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-city > summary:hover,
-  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-radius:hover {
-    background: #314b3b !important;
-  }
-  .marketplace-hero .home-search-location .location-filter-city > summary:focus-visible,
-  .marketplace-hero .home-search-delivery-desktop .custom-select-trigger:focus-visible,
-  .marketplace-hero .home-search-location .location-filter-radius .custom-select-trigger:focus-visible {
-    outline: 3px solid #315846 !important;
-    outline-offset: 2px;
-  }
-  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-city > summary:focus-visible,
-  html[data-theme="dark"] .marketplace-hero .home-search-delivery-desktop .custom-select-trigger:focus-visible,
-  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-radius .custom-select-trigger:focus-visible,
+
   html[data-theme="dark"] .marketplace-hero .premium-search-dock .home-search-submit:focus-visible {
     outline-color: #eee25a !important;
   }
@@ -217,7 +197,79 @@ html[data-theme="dark"] .marketplace-cover-fallback .marketplace-cover-symbol { 
   }
 }
 
-html[data-theme="dark"] .marketplace-hero .home-search-remote {
-  background: #273d30 !important;
-  color: #edf3ef !important;
+/* The four search controls share the same opaque surface at every viewport.
+   Use a neutral palette; green indicates interaction or selection, not a separate fill. */
+.premium-home .marketplace-hero .home-search-bar {
+  --home-control-surface: #fff;
+  --home-control-border: #838a85;
+  --home-control-hover: #f3f3f3;
+  --home-control-accent: #315846;
+  --home-control-text: #183126;
+}
+html[data-theme="dark"] .premium-home .marketplace-hero .home-search-bar {
+  --home-control-surface: #222226;
+  --home-control-border: #797980;
+  --home-control-hover: #2b2b30;
+  --home-control-accent: #9ed7a8;
+  --home-control-text: var(--text-primary);
+}
+.premium-home .marketplace-hero .home-search-bar :is(
+  .home-search-input,
+  .home-search-delivery,
+  .home-search-delivery-mobile,
+  .location-filter-city > summary,
+  .location-filter-radius,
+  .home-search-remote
+) {
+  border: 1px solid var(--home-control-border) !important;
+  background: var(--home-control-surface) !important;
+  color: var(--home-control-text) !important;
+}
+.premium-home .marketplace-hero .home-search-bar .home-search-location {
+  background: transparent !important;
+}
+.premium-home .marketplace-hero .home-search-bar :is(
+  .home-search-input,
+  .home-search-delivery,
+  .home-search-delivery-mobile,
+  .location-filter-city > summary,
+  .location-filter-radius
+):hover {
+  background: var(--home-control-hover) !important;
+}
+.premium-home .marketplace-hero .home-search-bar :is(
+  .home-search-input,
+  .home-search-delivery,
+  .home-search-delivery-mobile,
+  .location-filter-city > summary,
+  .location-filter-radius
+):focus-within {
+  background: var(--home-control-surface) !important;
+  border-color: var(--home-control-accent) !important;
+  box-shadow: 0 0 0 2px var(--home-control-accent) !important;
+}
+.premium-home .marketplace-hero .home-search-bar .home-search-delivery-mobile button {
+  background: transparent !important;
+  color: var(--home-control-text) !important;
+  border: 1px solid transparent;
+  box-shadow: none !important;
+}
+.premium-home .marketplace-hero .home-search-bar .home-search-delivery-mobile button[aria-pressed="true"] {
+  border-color: var(--home-control-accent);
+  color: var(--home-control-accent) !important;
+}
+.premium-home .marketplace-hero .home-search-bar :is(
+  .home-search-delivery-mobile button,
+  .home-search-delivery .custom-select-trigger,
+  .location-filter-city > summary,
+  .location-filter-radius .custom-select-trigger
+):focus-visible {
+  outline: 3px solid var(--home-control-accent) !important;
+  outline-offset: 2px;
+}
+.premium-home .marketplace-hero .home-search-bar :is(
+  .home-search-delivery .custom-select-trigger,
+  .location-filter-radius .custom-select-trigger
+) {
+  background: transparent !important;
 }

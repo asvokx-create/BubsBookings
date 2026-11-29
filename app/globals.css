@@ -3450,6 +3450,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--bb-forest-stro
   background: #f5f8f3;
 }
 
+/* Keep table surfaces and inherited text paired in every authenticated area,
+   not only pages marked dashboard-page. Preserve explicit status badge colors. */
+html[data-theme="dark"] :where(.account-area, .provider-area, .admin-area, .affiliate-page) table {
+  background-color: var(--card);
+  color: var(--text-primary);
+}
+html[data-theme="dark"] :where(.account-area, .provider-area, .admin-area, .affiliate-page) thead {
+  background: var(--surface-muted) !important;
+  color: var(--text-secondary) !important;
+}
+html[data-theme="dark"] :where(.account-area, .provider-area, .admin-area, .affiliate-page) thead th {
+  color: var(--text-secondary);
+}
+html[data-theme="dark"] :where(.account-area, .provider-area, .admin-area, .affiliate-page) tbody tr {
+  background-color: var(--card);
+  color: var(--text-primary);
+}
+html[data-theme="dark"] :where(.account-area, .provider-area, .admin-area, .affiliate-page) tbody tr:hover {
+  background-color: var(--card-hover);
+}
+
 .dashboard-page { background: var(--bb-canvas) !important; }
 .dashboard-sidebar-nav,
 .admin-nav-shell {
@@ -4777,3 +4798,40 @@ html[data-theme="dark"] .premium-service-rating small,
 html[data-theme="dark"] .premium-service-location,
 html[data-theme="dark"] .premium-service-price span { color: #b7c5bd; }
 html[data-theme="dark"] .premium-service-content > a:hover h3 { color: #78d698; }
+
+/* These exact light-mode surface/ink pairs occur across account, provider,
+   public and admin views. Convert each pair together so status meaning and
+   intentional bright accents survive the dark theme. */
+html[data-theme="dark"] :is(
+  [class~="bg-[#e3f1e5]"][class~="text-[#34704a]"],
+  [class~="bg-[#e7f3e8]"][class~="text-[#33704a]"],
+  [class~="bg-[#e5f1e7]"][class~="text-[#33704a]"],
+  [class~="bg-[#e6f1e5]"][class~="text-[#3f7652]"],
+  [class~="bg-[#e3eee0]"][class~="text-[#39704a]"]
+) {
+  background-color: #19392a !important;
+  color: var(--success) !important;
+}
+html[data-theme="dark"] :is(
+  [class~="bg-[#edf2e9]"][class~="text-[#4f6d5a]"],
+  [class~="bg-[#e7efe3]"][class~="text-[#41694d]"],
+  [class~="bg-[#e7efe3]"][class~="text-[#3e6650]"],
+  [class~="bg-[#e5f1e5]"][class~="text-[#376447]"],
+  [class~="bg-[#edf3e7]"][class~="text-[#365944]"],
+  [class~="bg-[#e3eee0]"][class~="text-[#315846]"],
+  [class~="bg-[#edf2e8]"][class~="text-[#315846]"]
+) {
+  background-color: #26362d !important;
+  color: #b9ddc4 !important;
+}
+html[data-theme="dark"] [class~="bg-[#e8effa]"][class~="text-[#315a8c]"] {
+  background-color: #233349 !important;
+  color: var(--info) !important;
+}
+html[data-theme="dark"] [class~="bg-[#fde3d6]"][class~="text-[#8d3d20]"] {
+  background-color: #382321 !important;
+  color: var(--error) !important;
+}
+html[data-theme="dark"] [class~="bg-[#f7e84b]"][class~="text-[#183126]"] {
+  color: #183126 !important;
+}
