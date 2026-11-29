@@ -120,8 +120,8 @@ test("published legal versions and guide compensation language stay current", as
   assert.match(providerAgreement, /effectiveDate=\{PROVIDER_AGREEMENT_EFFECTIVE_DATE\}/);
   assert.doesNotMatch(guides, /\$10 activation bonus|20% share|60-day attribution window/);
   assert.equal((guides.match(/updatedAt: "2026-10-07"/g) ?? []).length, 18);
-  assert.equal((guides.match(/updatedAt: "2026-11-26"/g) ?? []).length, 2);
-  assert.equal((guides.match(/updatedAt: "2026-11-29"/g) ?? []).length, 1);
+  assert.equal((guides.match(/updatedAt: "2026-11-26"/g) ?? []).length, 1);
+  assert.equal((guides.match(/updatedAt: "2026-11-29"/g) ?? []).length, 3);
 });
 
 test("optional analytics is consent-gated without disabling necessary storage or affiliate attribution", async () => {
