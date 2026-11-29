@@ -54,9 +54,32 @@ test("homepage search uses a full query row and aligns the second row without ch
   assert.match(styles, /\.home-search-delivery-desktop \.custom-select-trigger > span \{[\s\S]*?white-space: normal;/);
   assert.match(styles, /\.location-filter-city > summary > span \{[\s\S]*?white-space: normal;/);
   assert.match(styles, /\.home-search-submit \{\s*grid-column: auto;\s*align-self: stretch;/);
-  assert.match(styles, /html\[data-theme="dark"\] \.marketplace-hero \.home-search-location \.location-filter-city > summary,[\s\S]*?background: #273d30;/);
   assert.match(styles, /outline-color: #eee25a !important;/);
   assert.match(component, /className="home-search-remote flex/);
   assert.match(component, /home-search-delivery-mobile/);
   assert.match(component, /autoSubmitLocation autoSubmitRadius/);
+});
+
+test("homepage search uses one neutral control surface in each theme, including remote",()=>{
+  const styles=read("app","home-marketplace-preview.css");
+  const light=styles.match(/\.premium-home \.marketplace-hero \.home-search-bar \{([^}]+)\}/)?.[1] ?? "";
+  const dark=styles.match(/html\[data-theme="dark"\] \.premium-home \.marketplace-hero \.home-search-bar \{([^}]+)\}/)?.[1] ?? "";
+  assert.match(light, /--home-control-surface: #fff;/);
+  assert.match(dark, /--home-control-surface: #222226;/);
+  for (const palette of [light,dark]) {
+    assert.match(palette, /--home-control-border:/);
+    assert.match(palette, /--home-control-hover:/);
+    assert.match(palette, /--home-control-accent:/);
+  }
+  const rule=styles.match(/\.premium-home \.marketplace-hero \.home-search-bar :is\(([^)]+)\) \{([^}]+)\}/);
+  assert.ok(rule);
+  for (const selector of [".home-search-input",".home-search-delivery",".home-search-delivery-mobile",".location-filter-city > summary",".location-filter-radius",".home-search-remote"]) {
+    assert.ok(rule[1].split(",").map(part=>part.trim()).includes(selector),selector);
+  }
+  assert.match(rule[2], /background: var\(--home-control-surface\) !important;/);
+  assert.match(rule[2], /border: 1px solid var\(--home-control-border\) !important;/);
+  assert.match(styles, /\):hover \{\s*background: var\(--home-control-hover\) !important;/);
+  assert.match(styles, /\):focus-within \{\s*background: var\(--home-control-surface\) !important;\s*border-color: var\(--home-control-accent\) !important;/);
+  assert.match(styles, /\.home-search-delivery-mobile button\[aria-pressed="true"\] \{\s*border-color: var\(--home-control-accent\);/);
+  assert.match(styles, /\.home-search-submit \{[^}]*background: #eee25a;/);
 });
