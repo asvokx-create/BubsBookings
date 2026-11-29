@@ -10,13 +10,13 @@ import { getMobileNavigationState } from "@/lib/mobile-navigation-state";
 
 const links = [
   ["Find a Service", "/#nearby-listings"],
-  ["For Providers", "/providers/join"],
+  ["Create a listing", "/providers/join"],
   ["How It Works", "/#how-it-works"],
-  ["Resources", "/guides"],
+  ["Guides", "/guides"],
   ["Pricing", "/pricing"],
 ] as const;
 
-export default function MobileSiteNav() {
+export default function MobileSiteNav({ home = false }: { home?: boolean } = {}) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [open, setOpen] = useState(false);
@@ -96,7 +96,7 @@ export default function MobileSiteNav() {
           <button ref={closeButtonRef} type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm"><UiIcon name="close" className="h-5 w-5" /></button>
         </div>
         <div className="grid gap-2 py-5">
-          {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-base font-bold hover:bg-[#e5eddf]">{label}<UiIcon name="arrow-right" className="h-4 w-4" /></Link>)}
+          {links.filter(([, href]) => !home || href !== "/#nearby-listings").map(([label, href]) => <Link key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-base font-bold hover:bg-[#e5eddf]">{label}<UiIcon name="arrow-right" className="h-4 w-4" /></Link>)}
         </div>
         <div className="mt-auto grid gap-3 border-t border-[#183126]/10 pt-5">
           {navigationState.status === "loading" && <div aria-label="Loading account" className="grid gap-3" aria-live="polite"><span className="h-12 animate-pulse rounded-full bg-[#183126]/8" /><span className="h-12 animate-pulse rounded-full bg-[#183126]/8" /></div>}

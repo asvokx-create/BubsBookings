@@ -6,9 +6,9 @@ import UiIcon from "@/components/ui-icon";
 
 const primaryLinks = [
   ["Find a Service", "/#nearby-listings"],
-  ["For Providers", "/providers/join"],
+  ["Create a listing", "/providers/join"],
   ["How It Works", "/#how-it-works"],
-  ["Resources", "/guides"],
+  ["Guides", "/guides"],
 ] as const;
 
 type PublicSiteHeaderProps = { className?: string };

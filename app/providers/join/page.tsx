@@ -20,9 +20,9 @@ const providerWorkflow = [
   ["List your services", "Choose in-person, remote, or both, then set pricing, availability, photos, and the details customers need."],
   ["Receive inquiries", "Customers can ask about a service without creating a charge for you."],
   ["Chat and send quotes", "Clarify the scope and send a price before either side commits."],
-  ["Get booked", "Accept work that fits your schedule and let the customer pay through Stripe."],
-  ["Complete the job", "Mark the service complete when the agreed work is finished."],
-  ["Receive your payout", "After the customer review period, the provider share is released under the payment and dispute rules."],
+  ["Get booked", "Accept work that fits your schedule. For fixed-price bookings, customers pay before work; tracked hourly projects use an approved work limit and are paid through Stripe after final timesheet approval."],
+  ["Complete the job", "For fixed-price and legacy prepaid bookings, mark the service complete when the agreed work is finished. For tracked hourly projects, submit the final timesheet for review and payment."],
+  ["Receive your payout", "After the applicable review period, the provider share may be released under the payment and dispute rules. For tracked hourly projects, review starts only after confirmed payment."],
 ] as const;
 
 const providerFaqs = [
