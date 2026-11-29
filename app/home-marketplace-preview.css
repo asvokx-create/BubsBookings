@@ -119,3 +119,105 @@ html[data-theme="dark"] .marketplace-cover-fallback .marketplace-cover-symbol { 
   .marketplace-hero .premium-search-dock .home-search-input { min-height: 3.05rem; }
   .marketplace-hero .premium-search-dock .home-search-input input { padding-block: .65rem; }
 }
+
+/* A full-width query, with the remaining filters sharing a second row.
+   The local controls stretch together, rather than leaving a short city
+   pill inside a taller radius wrapper. Small phones keep the existing stack. */
+@media (min-width: 640px) {
+  .marketplace-hero .premium-search-dock .home-search-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    border-radius: 1.25rem !important;
+    padding: .75rem !important;
+  }
+  .marketplace-hero .home-search-input {
+    grid-column: 1 / -1;
+    min-width: 0 !important;
+    min-height: 3.5rem;
+  }
+  .marketplace-hero .home-search-delivery-desktop,
+  .marketplace-hero .home-search-location,
+  .marketplace-hero .home-search-remote,
+  .marketplace-hero .home-search-submit { min-width: 0 !important; }
+  .marketplace-hero .home-search-delivery-desktop { padding-inline: .75rem; gap: .5rem; }
+  .marketplace-hero .home-search-delivery-desktop .custom-select-trigger,
+  .marketplace-hero .location-filter-radius .custom-select-trigger { padding-inline: .25rem; }
+  .marketplace-hero .home-search-delivery-desktop .custom-select-trigger > span {
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+  .marketplace-hero .home-search-location { background: transparent !important; }
+  .marketplace-hero .home-search-location .location-filter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    height: 100%;
+    gap: .65rem;
+  }
+  .marketplace-hero .home-search-location .location-filter-city {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .marketplace-hero .home-search-location .location-filter-city > summary,
+  .marketplace-hero .home-search-location .location-filter-radius {
+    min-height: 3.5rem;
+    min-width: 0;
+    padding-inline: .75rem;
+    border: 1px solid rgba(24, 49, 38, .12);
+    background: #edf3e9;
+  }
+  .marketplace-hero .home-search-location .location-filter-city > summary { flex: 1; }
+  .marketplace-hero .home-search-location .location-filter-city > summary > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+  .marketplace-hero .home-search-location .location-filter-radius { justify-content: space-between; gap: .35rem; }
+  .marketplace-hero .home-search-location .compact-radius-control { flex-wrap: wrap; gap: .35rem; }
+  .marketplace-hero .home-search-location .compact-radius-control > .custom-select { min-width: 0; flex: 1 1 6rem; }
+  .marketplace-hero .home-search-location .compact-radius-control input[type="number"] { width: 4rem; }
+  .marketplace-hero .home-search-submit {
+    grid-column: auto;
+    align-self: stretch;
+    min-height: 3.5rem !important;
+    margin-block: 0;
+    white-space: normal;
+    color: #183126 !important;
+  }
+  .marketplace-hero .home-search-remote { min-height: 3.5rem; }
+  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-city > summary,
+  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-radius {
+    border-color: #496453 !important;
+    background: #273d30;
+    color: #edf3ef;
+  }
+  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-city > summary:hover,
+  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-radius:hover {
+    background: #314b3b !important;
+  }
+  .marketplace-hero .home-search-location .location-filter-city > summary:focus-visible,
+  .marketplace-hero .home-search-delivery-desktop .custom-select-trigger:focus-visible,
+  .marketplace-hero .home-search-location .location-filter-radius .custom-select-trigger:focus-visible {
+    outline: 3px solid #315846 !important;
+    outline-offset: 2px;
+  }
+  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-city > summary:focus-visible,
+  html[data-theme="dark"] .marketplace-hero .home-search-delivery-desktop .custom-select-trigger:focus-visible,
+  html[data-theme="dark"] .marketplace-hero .home-search-location .location-filter-radius .custom-select-trigger:focus-visible,
+  html[data-theme="dark"] .marketplace-hero .premium-search-dock .home-search-submit:focus-visible {
+    outline-color: #eee25a !important;
+  }
+}
+@media (min-width: 900px) {
+  .marketplace-hero .premium-search-dock .home-search-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr) minmax(0, .83fr);
+  }
+}
+
+html[data-theme="dark"] .marketplace-hero .home-search-remote {
+  background: #273d30 !important;
+  color: #edf3ef !important;
+}

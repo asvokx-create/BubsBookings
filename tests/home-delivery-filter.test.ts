@@ -43,3 +43,20 @@ test("delivery filter uses matching icons for any, in-person, and remote modes",
   assert.match(component,/delivery === "REMOTE"/);
   assert.doesNotMatch(component,/>◉</);
 });
+
+test("homepage search uses a full query row and aligns the second row without changing mobile controls",()=>{
+  const styles=read("app","home-marketplace-preview.css");
+  const component=read("components","home-service-search.tsx");
+  assert.match(styles, /@media \(min-width: 640px\)[\s\S]*?\.home-search-input \{[\s\S]*?grid-column: 1 \/ -1;/);
+  assert.match(styles, /@media \(min-width: 900px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 2\.15fr\) minmax\(0, \.83fr\)/);
+  assert.match(styles, /\.location-filter-city > summary,\s*\.marketplace-hero \.home-search-location \.location-filter-radius \{\s*min-height: 3\.5rem;/);
+  assert.match(styles, /\.location-filter-city > summary \{ flex: 1; \}/);
+  assert.match(styles, /\.home-search-delivery-desktop \.custom-select-trigger > span \{[\s\S]*?white-space: normal;/);
+  assert.match(styles, /\.location-filter-city > summary > span \{[\s\S]*?white-space: normal;/);
+  assert.match(styles, /\.home-search-submit \{\s*grid-column: auto;\s*align-self: stretch;/);
+  assert.match(styles, /html\[data-theme="dark"\] \.marketplace-hero \.home-search-location \.location-filter-city > summary,[\s\S]*?background: #273d30;/);
+  assert.match(styles, /outline-color: #eee25a !important;/);
+  assert.match(component, /className="home-search-remote flex/);
+  assert.match(component, /home-search-delivery-mobile/);
+  assert.match(component, /autoSubmitLocation autoSubmitRadius/);
+});
