@@ -82,7 +82,10 @@ export default function ServiceListingCard({
         </div>
       </ListingResultLink>
       <div className="premium-service-content">
-        <p className="premium-service-category">{service.category}</p>
+        <div className="premium-service-heading">
+          <p className="premium-service-category">{service.category}</p>
+          <FavoriteButton serviceId={service.id} serviceTitle={service.title} onChange={favoriteOnChange} className="premium-service-favorite" />
+        </div>
         <ListingResultLink href={href} listing={returnPath ? service.slug : undefined} kind="title"><h3>{service.title}</h3></ListingResultLink>
         <div className="premium-provider-row">
           <ProfileAvatar name={service.provider} imageUrl={service.providerProfileImageUrl} className="premium-provider-avatar" />
@@ -98,7 +101,6 @@ export default function ServiceListingCard({
           <div className="premium-service-price"><strong>{formatServicePrice(service)}</strong><span>{priceNote}</span></div>
         </div>
       </div>
-      <FavoriteButton serviceId={service.id} serviceTitle={service.title} onChange={favoriteOnChange} className="premium-service-favorite" />
     </article>
   );
 }

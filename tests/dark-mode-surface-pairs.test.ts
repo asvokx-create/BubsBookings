@@ -8,10 +8,18 @@ function declarations(selector: string) {
   assert.ok(start >= 0, selector);
   return css.slice(start, css.indexOf("}", start));
 }
-test("premium listing hearts retain contrasting ink against their white backing in dark mode", () => {
-  assert.match(declarations(".premium-service-favorite {"), /background: rgba\(255, 255, 255, \.95\) !important/);
-  assert.match(declarations('html[data-theme="dark"] .compact-service-card > .premium-service-favorite[aria-pressed="false"]'), /color: #153c2e !important/);
-  assert.match(declarations('html[data-theme="dark"] .compact-service-card > .premium-service-favorite[aria-pressed="true"]'), /color: #ac3835 !important/);
+test("premium listing hearts retain contrasting ink against their white backing in both themes", () => {
+  const selector = ".compact-service-card .premium-service-heading > .premium-service-favorite";
+  const base = declarations(selector + " {");
+  assert.match(base, /background: #fff !important/);
+  assert.match(base, /color: #153c2e !important/);
+  assert.match(declarations(selector + '[aria-pressed="true"]'), /color: #ac3835 !important/);
+  assert.match(base, /position: static !important/);
+  assert.match(base, /width: 2.3rem !important;[\s\S]*height: 2.3rem !important/);
+  assert.match(declarations(".premium-service-heading {"), /display: flex;[\s\S]*justify-content: space-between/);
+  assert.match(declarations(".premium-service-heading > .premium-service-category {"), /min-width: 0/);
+  assert.match(read("components/service-listing-card.tsx"), /<div className="premium-service-heading">[\s\S]*?<FavoriteButton[^>]*premium-service-favorite[^>]*\/>\s*<\/div>\s*<ListingResultLink/);
+  assert.match(css, /@media \(pointer: coarse\) \{\s*\.compact-service-card \.premium-service-heading > \.premium-service-favorite \{[\s\S]*?width: 2.75rem !important;\s*height: 2.75rem !important/);
 });
 test("premium white wordmarks do not inherit the dark gradient", () => {
   assert.match(css, /html\[data-theme="dark"\] \.brand-wordmark-bookings:not\(:where\(\.premium-header-logo \*, \.premium-footer-brand \*\)\)/);
