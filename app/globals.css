@@ -4842,3 +4842,30 @@ html[data-theme="dark"] [class~="bg-[#fde3d6]"][class~="text-[#8d3d20]"] {
 html[data-theme="dark"] [class~="bg-[#f7e84b]"][class~="text-[#183126]"] {
   color: #183126 !important;
 }
+
+/* Booking and dashboard status pairs retain their status meaning in dark mode. */
+html[data-theme="dark"] [class~="bg-[#e3f1e5]"][class~="text-[#2f6d46]"] {
+  background-color: #19392a !important;
+  color: var(--success) !important;
+}
+html[data-theme="dark"] [class~="bg-[#e6ece8]"][class~="text-[#405f4d]"] {
+  background-color: #26362d !important;
+  color: #b9ddc4 !important;
+}
+html[data-theme="dark"] [class~="bg-[#f5e5df]"][class~="text-[#8a4f3d]"] {
+  background-color: #382321 !important;
+  color: var(--error) !important;
+}
+html[data-theme="dark"] [class~="bg-[#f5f0c9]"][class~="text-[#78681f]"] {
+  background-color: #332d18 !important;
+  color: var(--warning) !important;
+}
+html[data-theme="dark"] [class~="bg-[#f0eee8]"][class~="text-[#6d746f]"] {
+  background-color: var(--card) !important;
+  color: var(--text-muted) !important;
+}
+
+/* The same neutral consent badge needs slightly stronger ink in light mode. */
+html:not([data-theme="dark"]) [class~="bg-[#f0eee8]"][class~="text-[#6d746f]"] {
+  color: #5e6d64 !important;
+}
