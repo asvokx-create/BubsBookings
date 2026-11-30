@@ -74,3 +74,41 @@ test("dark marketplace metadata and title hover maintain legible contrast", () =
   }
   for (const fg of ["b7c5bd", "78d698"]) assert.ok((luminance(fg) + 0.05) / (luminance("191d1b") + 0.05) >= 4.5);
 });
+
+test("booking and dashboard status badges pair dark surfaces and legible semantic ink", () => {
+  const pairs = [
+    ["components/booking-details.tsx", "e3f1e5", "2f6d46", "#19392a", "var(--success)"],
+    ["components/booking-details.tsx", "e6ece8", "405f4d", "#26362d", "#b9ddc4"],
+    ["components/booking-details.tsx", "f5e5df", "8a4f3d", "#382321", "var(--error)"],
+    ["components/admin-dashboard.tsx", "f5f0c9", "78681f", "#332d18", "var(--warning)"],
+    ["components/provider-customer-tools.tsx", "f0eee8", "6d746f", "var(--card)", "var(--text-muted)"],
+  ];
+  const darkTokens = declarations('html[data-theme="dark"] {');
+  function resolve(value: string) {
+    if (value.startsWith("#")) return value.slice(1);
+    const token = value.slice(4, -1);
+    const match = darkTokens.match(new RegExp(token + ": #([0-9a-f]{6});"));
+    assert.ok(match, token);
+    return match[1];
+  }
+  function luminance(hex: string) {
+    const rgb = hex.match(/../g)!.map(s => parseInt(s, 16) / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  }
+  function contrast(fg: string, bg: string) {
+    const a = luminance(fg), b = luminance(bg);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+  assert.ok(declarations('html:not([data-theme="dark"]) [class~="bg-[#f0eee8]"][class~="text-[#6d746f]"] {').includes("color: #5e6d64 !important;"));
+  for (const [path, lightBg, lightFg, darkBg, darkFg] of pairs) {
+    const pair = `bg-[#${lightBg}] text-[#${lightFg}]`;
+    assert.ok(read(path).includes(pair), pair);
+    const selector = `html[data-theme="dark"] [class~="bg-[#${lightBg}]"][class~="text-[#${lightFg}]"] {`;
+    const block = declarations(selector);
+    assert.ok(block.includes(`background-color: ${darkBg} !important;`), pair);
+    assert.ok(block.includes(`color: ${darkFg} !important;`), pair);
+    assert.ok(contrast(resolve(darkFg), resolve(darkBg)) >= 4.5, pair);
+    const renderedLightFg = lightFg === "6d746f" ? "5e6d64" : lightFg;
+    assert.ok(contrast(renderedLightFg, lightBg) >= 4.5, pair);
+  }
+});
