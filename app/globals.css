@@ -4869,3 +4869,25 @@ html[data-theme="dark"] [class~="bg-[#f0eee8]"][class~="text-[#6d746f]"] {
 html:not([data-theme="dark"]) [class~="bg-[#f0eee8]"][class~="text-[#6d746f]"] {
   color: #5e6d64 !important;
 }
+
+/* Dark-mode text and semantic badges verified on customer, admin, and provider views. */
+html[data-theme="dark"] .account-page span[class~="text-[#9a5a47]"] {
+  color: var(--error) !important;
+}
+html[data-theme="dark"] main p[class~="text-[#4f6559]"][class~="leading-6"] {
+  color: var(--text-secondary) !important;
+}
+html[data-theme="dark"] [class~="bg-[#e4f3e4]"][class~="text-[#2f6f46]"] {
+  background-color: #19392a !important;
+  color: var(--success) !important;
+}
+html[data-theme="dark"] .admin-page ul[class~="text-[#9a4e25]"] {
+  color: var(--error) !important;
+}
+html[data-theme="dark"] .dashboard-page p[class~="text-[#496756]"] {
+  color: var(--text-muted) !important;
+}
+html[data-theme="dark"] [class~="bg-[#e3edf6]"][class~="text-[#315e7a]"] {
+  background-color: #233349 !important;
+  color: var(--info) !important;
+}
