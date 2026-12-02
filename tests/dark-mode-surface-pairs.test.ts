@@ -112,3 +112,35 @@ test("booking and dashboard status badges pair dark surfaces and legible semanti
     assert.ok(contrast(renderedLightFg, lightBg) >= 4.5, pair);
   }
 });
+
+test("live dark-mode dashboard contrast exceptions retain readable semantic ink", () => {
+  const darkTokens = declarations('html[data-theme="dark"] {');
+  const token = (name: string) => {
+    const match = darkTokens.match(new RegExp(name + ": #([0-9a-f]{6});"));
+    assert.ok(match, name);
+    return match[1];
+  };
+  const luminance = (hex: string) => hex.match(/../g)!
+    .map(v => parseInt(v, 16) / 255)
+    .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
+  const contrast = (fg: string, bg: string) => {
+    const a = luminance(fg), b = luminance(bg);
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  };
+  const cases = [
+    ["app/account/page.tsx", "text-[#9a5a47]", '.account-page span[class~="text-[#9a5a47]"]', "--error", "1d1d20", false],
+    ["components/booking-details.tsx", "text-[#4f6559]", 'main p[class~="text-[#4f6559]"][class~="leading-6"]', "--text-secondary", "1b231e", false],
+    ["app/account/bug-reports/page.tsx", "bg-[#e4f3e4] text-[#2f6f46]", '[class~="bg-[#e4f3e4]"][class~="text-[#2f6f46]"]', "--success", "19392a", true],
+    ["components/admin-dashboard.tsx", "text-[#9a4e25]", '.admin-page ul[class~="text-[#9a4e25]"]', "--error", "1b231e", false],
+    ["components/provider-dashboard.tsx", "text-[#496756]", '.dashboard-page p[class~="text-[#496756]"]', "--text-muted", "1b1b1e", false],
+    ["components/booking-calendar.tsx", "bg-[#e3edf6] text-[#315e7a]", '[class~="bg-[#e3edf6]"][class~="text-[#315e7a]"]', "--info", "233349", true],
+  ] as const;
+  for (const [path, source, selector, color, bg, paired] of cases) {
+    assert.ok(read(path).includes(source), path + ": " + source);
+    const rule = declarations('html[data-theme="dark"] ' + selector + " {");
+    assert.ok(rule.includes("color: var(" + color + ") !important;"), selector);
+    if (paired) assert.ok(rule.includes("background-color: #" + bg + " !important;"), selector);
+    assert.ok(contrast(token(color), bg) >= 4.5, selector);
+  }
+});
