@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateHourlyBasePriceCents, calculateServiceBasePriceCents, hourlyDurationOptions, validateHourlyDuration, type HourlyPricingConfig } from "../lib/service-pricing.ts";
+import { calculateHourlyBasePriceCents, calculateServiceBasePriceCents, hourlyDurationOptions, validateHourlyDuration, formatServicePrice, type HourlyPricingConfig } from "../lib/service-pricing.ts";
 import { calculateCommerceSelection, type CouponRule, type ServiceAddOn } from "../lib/service-commerce.ts";
 import { calculateBookingFinancialSnapshot, providerNetAfterServiceRefund } from "../lib/booking-financials.ts";
 
@@ -46,4 +46,17 @@ test("hourly labor, add-ons, coupons, fees, payouts, and refunds compose from ce
   assert.equal(financials.providerFeeCents, 1_305);
   assert.equal(financials.providerNetCents, 11_745);
   assert.equal(providerNetAfterServiceRefund(financials, 3_000), 9_045);
+});
+
+test("display prices retain whole dollars and preserve fractional cents", () => {
+  const fixed = (price: number) => formatServicePrice({ pricingType: "FIXED", price, hourlyRateCents: null });
+  assert.equal(fixed(0.5), "$0.50");
+  assert.equal(fixed(17.1), "$17.10");
+  assert.equal(fixed(30), "$30");
+  assert.equal(fixed(0.01), "$0.01");
+  assert.equal(fixed(19.99), "$19.99");
+  assert.equal(formatServicePrice({ pricingType: "HOURLY", price: 0.5, hourlyRateCents: 1250 }), "$12.50/hr");
+  assert.equal(formatServicePrice({ pricingType: "HOURLY", price: 0.5, hourlyRateCents: 12500 }), "$125/hr");
+  assert.equal(formatServicePrice({ pricingType: "QUOTE_ONLY", price: 0.5, hourlyRateCents: null }), "Request a Quote");
+  assert.equal(formatServicePrice({ pricingType: "HOURLY", price: 0.5, hourlyRateCents: null }), "$0.50");
 });
