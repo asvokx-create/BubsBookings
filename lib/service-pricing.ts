@@ -122,7 +122,7 @@ export function formatHourlyRate(rateCents: number) {
 
 export function formatServicePrice(input: { pricingType: PricingType; price: number; hourlyRateCents: number | null }) {
   if (input.pricingType === "QUOTE_ONLY") return "Request a Quote";
-  return input.pricingType === "HOURLY" && input.hourlyRateCents !== null ? formatHourlyRate(input.hourlyRateCents) : `$${input.price}`;
+  return input.pricingType === "HOURLY" && input.hourlyRateCents !== null ? formatHourlyRate(input.hourlyRateCents) : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(input.price) ? 0 : 2, maximumFractionDigits: 2 }).format(input.price);
 }
 
 export function formatDurationMinutes(minutes: number) {

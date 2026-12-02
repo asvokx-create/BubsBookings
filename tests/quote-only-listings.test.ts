@@ -41,7 +41,8 @@ test("quote-only listings use consistent public labels and omit numeric SEO pric
   assert.match(search, /ServiceListingCard/);
   assert.match(card, /formatServicePrice\(service\)/);
   assert.match(card, /service\.pricingType === "QUOTE_ONLY"/);
-  assert.match(detail, /Custom Quote|Request a Quote/);
+  assert.match(detail, /const priceLabel = formatServicePrice\(service\)/);
+  assert.match(detail, /<p className="mt-2 font-bold">\{priceLabel\}<\/p>/);
   assert.match(company, /ServiceListingCard/);
   assert.match(provider, /ServiceListingCard/);
   assert.match(provider, /service\.pricingType === "QUOTE_ONLY" \? \{\} : \{ priceCurrency/);
