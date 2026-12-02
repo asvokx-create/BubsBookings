@@ -22,7 +22,7 @@ import ListingShareButton from "@/components/listing-share-button";
 import { deliveryLabel } from "@/lib/service-delivery";
 import UiIcon from "@/components/ui-icon";
 import { describeHourlyListingEstimate } from "@/lib/hourly-listing-estimate";
-import { formatHourlyRate } from "@/lib/service-pricing";
+import { formatServicePrice } from "@/lib/service-pricing";
 import { absolutePublicUrl, metadataDescription } from "@/lib/seo";
 import { getOwnerPrivateListingStatus } from "@/lib/private-listing-status";
 import UnavailableListing from "./unavailable-listing";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   const service = await getServiceBySlug(slug);
   if (!service) return { title: "Listing unavailable", description: "This listing is not currently available.", robots: { index: false, follow: false } };
   const placeDescription = service.deliveryType === "REMOTE" ? "Available remotely across the United States." : `Available in ${service.city}, ${service.state}.`;
-  const priceLabel = service.pricingType === "QUOTE_ONLY" ? "Personalized quote available" : service.pricingType === "HOURLY" && service.hourlyRateCents !== null ? formatHourlyRate(service.hourlyRateCents) : `starting at $${service.price}`;
+  const priceLabel = service.pricingType === "QUOTE_ONLY" ? "Personalized quote available" : service.pricingType === "HOURLY" && service.hourlyRateCents !== null ? formatServicePrice(service) : `starting at ${formatServicePrice(service)}`;
   const description = metadataDescription([`Explore ${service.title} from ${service.provider}.`, placeDescription, `${priceLabel}.`, service.description]);
   const socialTitle = `${service.title} | BubsBookings`;
   const fallbackImage = `/services/${service.slug}/opengraph-image`;
@@ -68,10 +68,10 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
 
   const visual = getServiceVisual(service.category);
   const duration = formatDuration(service.durationMinutes);
-  const priceLabel = service.pricingType === "QUOTE_ONLY" ? "Request a Quote" : service.pricingType === "HOURLY" && service.hourlyRateCents !== null ? formatHourlyRate(service.hourlyRateCents) : `$${service.price}`;
+  const priceLabel = formatServicePrice(service);
   const hourlyEstimate = service.pricingType === "HOURLY" ? describeHourlyListingEstimate(service, service.hourlyRateCents) : null;
   const startingPrice = service.pricingType === "FIXED"
-    ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(service.price) ? 0 : 2 }).format(service.price)
+    ? priceLabel
     : null;
   const serviceArea = service.deliveryType === "REMOTE" ? undefined : getServiceAreaCoordinates(`${service.city}, ${service.state}`);
   const localCategoryHref = serviceArea ? `/locations/${serviceAreaSlug(serviceArea)}/${serviceCategorySlug(service.category)}` : null;
