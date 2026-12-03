@@ -1,3 +1,4 @@
+import UiIcon from "@/components/ui-icon";
 import BrandLockup from "@/components/brand-lockup";
 import BackButton from "@/components/back-button";
 import Link from "next/link";
@@ -62,7 +63,7 @@ export default async function AdminListingPreviewPage({ params }: PageProps<"/ad
   if (!listing) notFound();
   const visual = getServiceVisual(listing.category);
   const images = listing.image_urls ?? [];
-  const deliveryLabel = listing.delivery_type === "REMOTE" ? "🌐 Available online" : listing.delivery_type === "BOTH" ? `🌐 Online or in person near ${listing.city}, ${listing.state}` : `📍 ${listing.city}, ${listing.state}`;
+  const deliveryLabel = listing.delivery_type === "REMOTE" ? "Available online" : listing.delivery_type === "BOTH" ? `Online or in person near ${listing.city}, ${listing.state}` : `${listing.city}, ${listing.state}`;
   const serviceAreaLabel = listing.delivery_type === "REMOTE" ? "Available online across the United States" : listing.delivery_type === "BOTH" ? `Online nationwide or within ${listing.service_radius_miles} miles of ${listing.city}` : `Within ${listing.service_radius_miles} miles of ${listing.city}`;
   const hourly = listing.pricing_type === "HOURLY" && listing.hourly_rate_cents !== null;
   const quoteOnly = listing.pricing_type === "QUOTE_ONLY";
@@ -88,7 +89,7 @@ export default async function AdminListingPreviewPage({ params }: PageProps<"/ad
           {images.length > 1 && <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{images.slice(1).map((url, index) => <div key={url} role="img" aria-label={`${listing.title} photo ${index + 2}`} style={{ backgroundImage: `url("${url}")` }} className="aspect-[4/3] rounded-2xl bg-cover bg-center" />)}</div>}
           <p className="mt-8 text-sm font-bold uppercase tracking-[.15em] text-[#6c7d74]">{listing.category}</p>
           <h1 className="mt-3 text-4xl font-bold tracking-[-.045em] sm:text-5xl">{listing.title}</h1>
-          <p className="mt-5 text-sm text-[#718078]">{deliveryLabel} · Served by <strong className="text-[#183126]">{listing.business_name}</strong></p>
+          <p className="mt-5 text-sm text-[#718078]"><UiIcon name={listing.delivery_type === "IN_PERSON" ? "map-pin" : "globe"} className="mr-1 inline-block h-4 w-4 align-text-bottom" />{deliveryLabel} · Served by <strong className="text-[#183126]">{listing.business_name}</strong></p>
           <p className="mt-7 max-w-2xl text-lg leading-8 text-[#5b6d64]">{listing.description}</p>
         </section>
         <aside className="h-fit rounded-[2rem] border border-[#183126]/10 bg-white p-7 shadow-[0_20px_50px_rgba(24,49,38,.10)]">

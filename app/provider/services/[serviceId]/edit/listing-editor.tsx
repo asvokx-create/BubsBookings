@@ -1,5 +1,6 @@
 "use client";
 
+import UiIcon from "@/components/ui-icon";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -179,7 +180,7 @@ export default function ListingEditor({ serviceId }: { serviceId: string }) {
         </div>
       </div>
 
-      {confirmDelete && listing && <div role="dialog" aria-modal="true" aria-labelledby="delete-title" className="fixed inset-0 z-50 grid place-items-center bg-[#10241b]/60 p-5 backdrop-blur-sm"><div className="w-full max-w-md rounded-[2rem] bg-white p-7 shadow-2xl"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#fff0ea] text-xl">⚠</span><h2 id="delete-title" className="mt-5 text-2xl font-bold">Delete this listing?</h2><p className="mt-3 text-sm leading-6 text-[#687970]"><strong>{listing.title}</strong> will immediately disappear from customer searches. This action cannot be undone from the dashboard.</p><div className="mt-7 flex justify-end gap-3"><button type="button" disabled={deleting} onClick={() => setConfirmDelete(false)} className="rounded-full border border-[#183126]/15 px-5 py-3 text-sm font-bold transition hover:bg-[#dfead9]">Keep listing</button><button type="button" disabled={deleting} onClick={deleteListing} className="rounded-full bg-[#9a4e3a] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#b5624d] disabled:opacity-60">{deleting ? "Deleting…" : "Yes, delete"}</button></div></div></div>}
+      {confirmDelete && listing && <div role="dialog" aria-modal="true" aria-labelledby="delete-title" className="fixed inset-0 z-50 grid place-items-center bg-[#10241b]/60 p-5 backdrop-blur-sm"><div className="w-full max-w-md rounded-[2rem] bg-white p-7 shadow-2xl"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#fff0ea]"><UiIcon name="alert" className="h-6 w-6" /></span><h2 id="delete-title" className="mt-5 text-2xl font-bold">Delete this listing?</h2><p className="mt-3 text-sm leading-6 text-[#687970]"><strong>{listing.title}</strong> will immediately disappear from customer searches. This action cannot be undone from the dashboard.</p><div className="mt-7 flex justify-end gap-3"><button type="button" disabled={deleting} onClick={() => setConfirmDelete(false)} className="rounded-full border border-[#183126]/15 px-5 py-3 text-sm font-bold transition hover:bg-[#dfead9]">Keep listing</button><button type="button" disabled={deleting} onClick={deleteListing} className="rounded-full bg-[#9a4e3a] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#b5624d] disabled:opacity-60">{deleting ? "Deleting…" : "Yes, delete"}</button></div></div></div>}
     </main>
   );
 }
