@@ -1,3 +1,4 @@
+import UiIcon from "@/components/ui-icon";
 import BrandLockup from "@/components/brand-lockup";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export default function PromisePage() {
     <section className="relative overflow-hidden bg-[#183126] text-white">
       <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#557861]/35 blur-3xl" />
       <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
-        <span className="text-5xl">☂</span>
+        <UiIcon name="shield" className="h-12 w-12" />
         <p className="mt-7 text-xs font-bold uppercase tracking-[.17em] text-[#c7d5cd]">The BubsBookings Promise</p>
         <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-[-.05em] sm:text-6xl">More confidence from booking to completion.</h1>
         <p className="mt-6 max-w-2xl text-lg leading-8 text-[#c3d0c9]">We give customers clear provider information, Stripe payment tools, organized communication, and a direct path to support.</p>
