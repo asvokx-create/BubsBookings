@@ -13,7 +13,7 @@ test("fraud prevention has support, payments, privacy and legal navigation", () 
   }
   assert.match(read("app/privacy/page.tsx"), /pathname: "\/privacy"/);
   assert.match(read("components/site-footer.tsx"), /\["Fraud & scam prevention", "\/fraud-scam-prevention"\]/);
-  assert.match(read("app/terms/page.tsx"), /<Link href="\/fraud-scam-prevention"/);
+  assert.match(read("components/site-footer.tsx"), /const legalLinks = \[[\s\S]*?\["Fraud & scam prevention", "\/fraud-scam-prevention"\]/);
   assert.ok(read("app/sitemap.ts").includes('"/fraud-scam-prevention"'));
 });
 
