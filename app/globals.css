@@ -3015,10 +3015,6 @@ html[data-theme="dark"] .public-site-search:hover { background: #29352f; }
   background: #fff !important;
   color: #153c2e !important;
 }
-.compact-service-card .premium-service-heading > .premium-service-favorite > span {
-  font-size: 1.45rem;
-  line-height: 1;
-}
 .compact-service-card .premium-service-heading > .premium-service-favorite[aria-pressed="true"] {
   color: #ac3835 !important;
 }
@@ -4890,4 +4886,33 @@ html[data-theme="dark"] .dashboard-page p[class~="text-[#496756]"] {
 html[data-theme="dark"] [class~="bg-[#e3edf6]"][class~="text-[#315e7a]"] {
   background-color: #233349 !important;
   color: var(--info) !important;
+}
+
+/* A favorite control is picture-independent: its white surface and icon
+   contrast must remain consistent across themes and interaction states. */
+.listing-favorite-button,
+html[data-theme="dark"] .listing-favorite-button {
+  background-color: #fff !important;
+  color: #153c2e !important;
+}
+.listing-favorite-button[aria-pressed="true"],
+html[data-theme="dark"] .listing-favorite-button[aria-pressed="true"] {
+  color: #ac3835 !important;
+}
+.listing-favorite-button > svg {
+  display: block;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: none;
+}
+.listing-favorite-button:not(:disabled):hover,
+html[data-theme="dark"] .listing-favorite-button:not(:disabled):hover {
+  background-color: #fff !important;
+  box-shadow: 0 0 0 2px #789787 !important;
+}
+.listing-favorite-button:focus-visible,
+html[data-theme="dark"] .listing-favorite-button:focus-visible {
+  outline: 2px solid #315846 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff !important;
 }
