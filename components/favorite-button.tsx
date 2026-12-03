@@ -55,8 +55,10 @@ export default function FavoriteButton({ serviceId, serviceTitle, className = ""
   }
 
   return (
-    <button type="button" onClick={toggle} disabled={saving || sessionPending} aria-label={`${saved ? "Remove" : "Save"} ${serviceTitle}`} aria-pressed={saved} className={`grid place-items-center transition hover:bg-[#f7f5ed] disabled:cursor-wait disabled:opacity-60 ${saved ? "text-[#b54e46]" : "text-[#183126]"} ${className}`}>
-      <span aria-hidden="true" className="text-xl">{saved ? "♥" : "♡"}</span>
+    <button type="button" onClick={toggle} disabled={saving || sessionPending} aria-label={`${saved ? "Remove" : "Save"} ${serviceTitle}`} aria-pressed={saved} className={`listing-favorite-button grid place-items-center transition disabled:cursor-wait disabled:opacity-60 ${className}`}>
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
+      </svg>
     </button>
   );
 }
