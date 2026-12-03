@@ -23,6 +23,7 @@ const providerLinks = [
 const companyLinks = [
   ["About Us", "/about"],
   ["AI & safety", "/ai-transparency"],
+  ["Fraud & scam prevention", "/fraud-scam-prevention"],
   ["Accessibility", "/accessibility"],
 ] as const;
 
