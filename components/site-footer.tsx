@@ -35,6 +35,7 @@ const supportLinks = [
 const legalLinks = [
   ["Terms", "/terms"],
   ["Privacy", "/privacy"],
+  ["Fraud & scam prevention", "/fraud-scam-prevention"],
   ["Marketing communications", "/marketing-communications"],
   ["Cookies", "/cookies"],
   ["Content removal", "/content-removal"],

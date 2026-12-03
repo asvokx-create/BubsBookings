@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     locationPages.set(locationUrl, laterDate(locationPages.get(locationUrl), listing.serviceUpdatedAt));
     localCategoryPages.set(categoryUrl, laterDate(localCategoryPages.get(categoryUrl), listing.serviceUpdatedAt));
   }
-  const staticPages = ["", "/requests", "/pricing", "/providers/join", "/partners", "/about", "/locations", "/guides", "/promise", "/support", "/disputes", "/terms", "/privacy", "/cancellations-refunds", "/payment-billing", "/provider-agreement", "/provider-safety", "/partner-agreement", "/marketing-communications", "/ai-transparency", "/cookies", "/content-removal", "/dmca", "/accessibility"];
+  const staticPages = ["", "/requests", "/pricing", "/providers/join", "/partners", "/about", "/locations", "/guides", "/promise", "/support", "/disputes", "/terms", "/privacy", "/cancellations-refunds", "/payment-billing", "/provider-agreement", "/provider-safety", "/partner-agreement", "/marketing-communications", "/ai-transparency", "/fraud-scam-prevention", "/cookies", "/content-removal", "/dmca", "/accessibility"];
 
   return [
     ...staticPages.map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: path === "" ? "daily" as const : "monthly" as const, priority: path === "" ? 1 : 0.5 })),
