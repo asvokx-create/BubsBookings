@@ -4916,3 +4916,10 @@ html[data-theme="dark"] .listing-favorite-button:focus-visible {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #fff !important;
 }
+
+/* Legal helper copy needs accessible contrast without changing the versioned
+   Terms source. Keep the existing dark appearance rules unchanged. */
+html:not([data-theme="dark"]) .legal-toc > p,
+html:not([data-theme="dark"]) nav[aria-label="Additional legal policies"] + p {
+  color: #58675e;
+}
