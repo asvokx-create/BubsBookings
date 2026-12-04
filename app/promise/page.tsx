@@ -40,11 +40,11 @@ export default function PromisePage() {
 
     <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
       <div className="grid gap-5 sm:grid-cols-2">
-        {protections.map(([title, description], index) => <article key={title} className="rounded-[2rem] border border-[#183126]/10 bg-white p-6 shadow-[0_8px_30px_rgba(24,49,38,.05)] sm:p-8"><span className="grid h-11 w-11 place-items-center rounded-full bg-[#eee25a] font-black">{index + 1}</span><h2 className="mt-5 text-2xl font-bold tracking-tight">{title}</h2><p className="mt-3 text-sm leading-7 text-[#61736a]">{description}</p></article>)}
+        {protections.map(([title, description], index) => <article key={title} className="rounded-[2rem] border border-[#183126]/10 bg-white p-6 shadow-[0_8px_30px_rgba(24,49,38,.05)] sm:p-8"><span className="grid h-11 w-11 place-items-center rounded-full bg-[#eee25a] font-black">{index + 1}</span><h2 className="mt-5 text-2xl font-bold tracking-tight">{title}</h2><p className="mt-3 text-sm leading-7 text-[#58675e]">{description}</p></article>)}
       </div>
 
       <div className="mt-8 rounded-[2rem] bg-[#e7eee2] p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8">
-        <div><h2 className="text-2xl font-bold">Need help with a booking?</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#61736a]">Open the booking from your account to message the provider, manage changes, request a refund, or contact support.</p></div>
+        <div><h2 className="text-2xl font-bold">Need help with a booking?</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#58675e]">Open the booking from your account to message the provider, manage changes, request a refund, or contact support.</p></div>
         <Link href="/account" className="mt-5 inline-flex shrink-0 rounded-full bg-[#183126] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#315846] sm:mt-0">Go to my bookings →</Link>
       </div>
 
@@ -57,7 +57,7 @@ export default function PromisePage() {
         </div>
       </section>
 
-      <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-6 text-[#718078]">The BubsBookings Promise supports a safer, clearer marketplace experience. It is not insurance, a background check, or a guarantee of a provider&apos;s work. Review each provider&apos;s profile, service details, and policies before booking.</p>
+      <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-6 text-[#58675e]">The BubsBookings Promise supports a safer, clearer marketplace experience. It is not insurance, a background check, or a guarantee of a provider&apos;s work. Review each provider&apos;s profile, service details, and policies before booking.</p>
     </section>
   </main>;
 }
