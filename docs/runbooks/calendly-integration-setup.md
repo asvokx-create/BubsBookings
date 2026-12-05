@@ -10,7 +10,7 @@ Use these settings for production:
 - Webhook URL: `https://bubsbookings.com/api/webhooks/calendly`
 - Scopes: `users:read`, `scheduled_events:read`, and `webhooks:write`
 
-The authorization request explicitly asks for these scopes. Existing provider connections created before scoped permissions were enabled must reconnect once so Calendly can grant them. A successful OAuth connection is not proof that appointment import succeeded; verify the separate last-successful-sync value.
+The authorization request explicitly asks for these scopes by default. For an approved, isolated sandbox scope rollout, register `event_types:read` and set `CALENDLY_EVENT_TYPE_READ_SCOPE_ENABLED=true` to request read access only. Before testing call scheduling, also register `scheduled_events:write` and set `CALENDLY_CALL_WRITE_SCOPE_ENABLED=true` to request both additional scopes. Both flags default off and neither activates booking features. Existing provider connections must explicitly reauthorize to receive new grants. A successful OAuth connection is not proof that appointment import succeeded; verify the separate last-successful-sync value.
 
 Calendly requires PKCE for OAuth. BubsBookings creates and validates PKCE values and OAuth state server-side.
 
