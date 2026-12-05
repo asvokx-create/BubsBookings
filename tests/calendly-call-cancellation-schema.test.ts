@@ -12,7 +12,10 @@ test('production schema paid cancellation preserves native policy and retries sa
  await db.exec(`CREATE TABLE "user"(id text PRIMARY KEY,name text,email text,"emailVerified" boolean DEFAULT false,image text,"createdAt" timestamptz DEFAULT now(),"updatedAt" timestamptz DEFAULT now()); CREATE TABLE "session"(id text PRIMARY KEY,"userId" text); CREATE TABLE "account"(id text PRIMARY KEY,"providerId" text,"accountId" text);`);
  const files=readdirSync('database/migrations').filter(f=>f.endsWith('.sql')).sort();
  for(const file of files){try{await db.exec(readFileSync('database/migrations/'+file,'utf8').replace(/CREATE EXTENSION IF NOT EXISTS pgcrypto;/g,''));}catch(e){throw new Error(file+': '+String(e));}}
- for(const prefix of ['118_','119_','120_','121_'])await db.exec(readFileSync('database/migrations/'+files.find(f=>f.startsWith(prefix))!,'utf8'));
+ const integrationMigrations = ['114_calendly_service_availability_previews.sql','115_calendly_call_drafts.sql','118_calendly_calls.sql','119_calendly_call_slot_holds.sql','120_calendly_call_offers.sql','120_hourly_listing_estimates.sql','121_calendly_call_cancellations.sql','122_calendly_call_read_retry_guard.sql'];
+ const replayIntegrationMigrations=async()=>{
+  for(const file of integrationMigrations){assert.ok(files.includes(file),file);await db.exec(readFileSync('database/migrations/'+file,'utf8'));}
+ };
  const provider='00000000-0000-0000-0000-000000000001',service='00000000-0000-0000-0000-000000000002',connection='00000000-0000-0000-0000-000000000003',call='00000000-0000-0000-0000-000000000004';
  await db.exec(`INSERT INTO "user"(id,name,email) VALUES('customer','Customer','customer@example.test'),('provider','Provider','provider@example.test');
  INSERT INTO provider_profiles(id,user_id,business_name,city,state,public_profile_slug) VALUES('${provider}','provider','Synthetic','City','CA','synthetic');
@@ -28,6 +31,8 @@ test('production schema paid cancellation preserves native policy and retries sa
  const store=createCalendlyCallStore(pool);
  await store.withCallLock(call,s=>s.confirmed(call,{paymentIntentId:'pi_synthetic',chargeId:'ch_synthetic'}));
  await store.withCallLock(call,s=>s.confirmed(call,{paymentIntentId:'pi_synthetic',chargeId:'ch_synthetic'}));
+ // Replay both 120 migrations and the final guard on the populated schema, in production order.
+ await replayIntegrationMigrations();
  const b=(await db.query<{status:string;payment_status:string;payment_release_status:string;processing_fee_status:string;customer_total_cents:number}>(`SELECT * FROM bookings WHERE id=(SELECT payment_booking_id FROM calendly_calls WHERE id=$1)`,[call])).rows[0];
  assert.equal(b.status,'confirmed');assert.equal(b.payment_status,'paid');assert.equal(b.payment_release_status,'secured');assert.equal(b.processing_fee_status,'pending');assert.equal(b.customer_total_cents,1299);
  assert.equal((await db.query<{n:number}>('SELECT count(*)::int n FROM bookings')).rows[0].n,1);
