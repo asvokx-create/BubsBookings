@@ -3,7 +3,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { database } from "@/lib/database";
-import { CALENDLY_API_ORIGIN, CALENDLY_OAUTH_SCOPES, calendlyApiUrl, calendlyScheduledEventStatus, calendlyWebhookOwnerUris } from "@/lib/calendly-api";
+import { CALENDLY_API_ORIGIN, calendlyOAuthScopes, calendlyApiUrl, calendlyScheduledEventStatus, calendlyWebhookOwnerUris } from "@/lib/calendly-api";
 import { hasCalendlyEventTypeReadScope } from "@/lib/calendly-event-availability";
 import { CalendlyCallTransportError, type CalendlyCallIdentity } from "@/lib/calendly-call-api";
 import { enforceRateLimit } from "@/lib/request-security";
@@ -158,7 +158,10 @@ export async function createCalendlyAuthorization(providerId: string) {
   url.searchParams.set("code_challenge_method", "S256");
   url.searchParams.set("code_challenge", challenge);
   url.searchParams.set("state", state);
-  url.searchParams.set("scope", CALENDLY_OAUTH_SCOPES.join(" "));
+  url.searchParams.set("scope", calendlyOAuthScopes({
+    eventTypeRead: process.env.CALENDLY_EVENT_TYPE_READ_SCOPE_ENABLED,
+    callWrite: process.env.CALENDLY_CALL_WRITE_SCOPE_ENABLED,
+  }).join(" "));
   return url.toString();
 }
 

@@ -28,9 +28,9 @@ This is a safe preparatory first slice, **not completion of the promised end-to-
 
 ## Permissions and activation blockers
 
-`CALENDLY_AVAILABILITY_PREVIEW_ENABLED` defaults off and must remain off pending authorized rollout. **The existing OAuth scope list is unchanged**: users:read, scheduled_events:read, webhooks:write. A normal connection with only those permissions cannot use this preview. Missing/unknown grants fail closed before token refresh or API calls.
+`CALENDLY_AVAILABILITY_PREVIEW_ENABLED` defaults off and must remain off pending authorized rollout. **The default OAuth scope list is unchanged**: users:read, scheduled_events:read, webhooks:write. A normal connection with only those permissions cannot use this preview. Missing/unknown grants fail closed before token refresh or API calls.
 
-Enabling the new read permission is a separate decision and implementation: approve the additional `event_types:read` scope, update the registered OAuth app/request flow consistently, then have an authorized test provider explicitly reauthorize. Do not tell existing users to reconnect the unchanged app and expect this permission to appear.
+Enabling the new read permission is a separate decision: approve and register the additional `event_types:read` scope in the dedicated sandbox OAuth app, set `CALENDLY_EVENT_TYPE_READ_SCOPE_ENABLED=true` in that environment, then have an authorized test provider explicitly reauthorize. This flag changes only the consent request; it does not enable the preview or scheduling. Do not tell existing users to reconnect the unchanged app and expect this permission to appear.
 
 Before enabling in a test deployment:
 1. Apply migration `114_calendly_service_availability_previews.sql` to a disposable database. It is idempotent and enables no service by itself. Reconcile its numbering with unmerged hourly-work migrations before release.

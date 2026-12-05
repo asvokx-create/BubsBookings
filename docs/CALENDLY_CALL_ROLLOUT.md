@@ -32,7 +32,7 @@ Signed Calendly/Stripe webhooks only queue authoritative rereads; payloads alone
 
 Notifications are durable **in-app BubsBookings** notifications to both participants, not promised email/SMS. Standard Calendly notifications remain controlled by Calendly. Review cases also alert existing administrators and appear in `/admin/calendly-calls`, an authenticated read-only queue with no retry-payment buttons or secret payloads.
 
-To pause new scheduling while draining existing work, set bookings false and recovery true. Participant status/read/cancel access remains available. Do not turn recovery off while unresolved appointments, authorizations, refunds or held funds remain. Normal OAuth scopes are intentionally not silently expanded.
+To pause new scheduling while draining existing work, set bookings false and recovery true. Participant status/read/cancel access remains available. Do not turn recovery off while unresolved appointments, authorizations, refunds or held funds remain. Normal OAuth scopes are intentionally not silently expanded. `CALENDLY_EVENT_TYPE_READ_SCOPE_ENABLED=false` and `CALENDLY_CALL_WRITE_SCOPE_ENABLED=false` preserve existing permission requests by default. In an authorized sandbox, register the additional `event_types:read` and `scheduled_events:write` scopes in the separate Sandbox OAuth app before setting the matching request flags and explicitly reauthorizing the dedicated test provider. Read-only preview/draft rollout needs only the read flag; the call-write flag requests both. Leave all feature flags off until consent and scope checks succeed. These flags do not grant permissions or enable call creation, and no production setting is changed by this code.
 
 ## Temporary calendar read failures
 

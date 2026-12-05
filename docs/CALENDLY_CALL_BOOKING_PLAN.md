@@ -36,7 +36,7 @@ The draft is useful as the future owner configuration contract, not a completed 
 3. Provider completion currently requires `payment_status='paid'` and `payment_flow='held_transfer_v1'` (`app/api/providers/bookings/[bookingId]/route.ts`). Genuine free calls need an explicit no-payment lifecycle, not fake paid/refunded records.
 4. Existing Calendly imports are external events, not customer bookings or paid orders. They do not map to Bubs bookings, payment attempts or management URLs. A newly created external appointment can block acceptance of the corresponding Bubs booking unless a narrowly scoped, verified same-booking exception is added.
 5. Bubs confirmed bookings and internal holds are not written back to Calendly. Read-only previews do not provide cross-system reservation or prevent an external visitor selecting another slot.
-6. Existing OAuth requests only `users:read`, `scheduled_events:read`, `webhooks:write`. Draft selection needs already-granted event-type read permission. OAuth app settings, requested scopes and actual account grants have not been changed.
+6. Default OAuth requests only `users:read`, `scheduled_events:read`, `webhooks:write`. Draft selection needs granted event-type read permission. An isolated follow-up adds explicit opt-in scope request flags; no registered OAuth app settings or actual account grants have been changed.
 
 ## Official API evidence, rechecked November 14
 
