@@ -7,6 +7,9 @@ import { notFound } from "next/navigation";
 import { auth, isAuthConfigured } from "@/lib/auth";
 import { formatDuration, getServiceBySlug, getServiceVisual } from "@/lib/marketplace";
 import BookingCard from "./booking-card";
+import CalendlyCallRequest from "@/components/calendly-call-request";
+import CalendlyAvailabilityPreview from "@/components/calendly-availability-preview";
+import { hasPublicCalendlyPreview } from "@/lib/calendly-service-preview";
 import BookingJumpLink from "./booking-jump-link";
 import StationaryBookingPanel from "@/components/stationary-booking-panel";
 import AccountNav from "@/components/account-nav";
@@ -66,6 +69,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
     notFound();
   }
 
+  const showCalendlyPreview = (service.deliveryType === "REMOTE" || service.deliveryType === "BOTH") && await hasPublicCalendlyPreview(service.id);
   const visual = getServiceVisual(service.category);
   const duration = formatDuration(service.durationMinutes);
   const priceLabel = formatServicePrice(service);
@@ -158,6 +162,10 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
           </div>
           <aside id="listing-booking" aria-label="Booking options" tabIndex={-1} className="service-booking-column min-w-0 scroll-mt-20">
             <StationaryBookingPanel disabled={service.pricingType === "HOURLY"}><BookingCard serviceId={service.id} price={service.pricingType === "QUOTE_ONLY" ? 0 : service.price} duration={duration} pricingType={service.pricingType} hourlyRateCents={service.hourlyRateCents} minimumDurationMinutes={service.minimumDurationMinutes} maximumDurationMinutes={service.maximumDurationMinutes} billingIncrementMinutes={service.billingIncrementMinutes} defaultDurationMinutes={service.defaultDurationMinutes} serviceTitle={service.title} provider={service.provider} serviceCity={service.city} serviceState={service.state} deliveryType={service.deliveryType} bookingQuestions={service.bookingQuestions} isSignedIn={Boolean(session)} returnPath={`/services/${service.slug}`} cancellationPolicy={service.cancellationPolicy} cancellationWindowHours={service.cancellationWindowHours} noShowPolicy={service.noShowPolicy} parentBookingId={parentBookingId} requestAnotherTimeHref={`/requests?category=${encodeURIComponent(service.category)}&title=${encodeURIComponent(service.title)}&delivery=${service.deliveryType === "REMOTE" ? "REMOTE" : "IN_PERSON"}`} packages={service.pricingType === "QUOTE_ONLY" ? [] : service.packages} addOns={service.pricingType === "QUOTE_ONLY" ? [] : service.addOns} recurrenceOptions={service.pricingType === "QUOTE_ONLY" ? ["one_time"] : service.recurrenceOptions} serviceKind={service.serviceKind} preparationNotes={service.preparationNotes} /></StationaryBookingPanel>
+
+            {process.env.CALENDLY_CALL_BOOKINGS_ENABLED === "true" && <CalendlyCallRequest serviceId={service.id} />}
+            {showCalendlyPreview && <CalendlyAvailabilityPreview key={service.id} serviceId={service.id} />}
+
           </aside>
         </div>
       </div>
