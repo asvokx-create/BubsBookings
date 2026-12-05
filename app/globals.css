@@ -759,7 +759,12 @@ html:not([data-theme="dark"]) .home-search-bar :where(label, input, select, butt
 }
 
 .home-search-input input::placeholder {
-  color: #7b8c83;
+  color: #58675e;
+}
+
+html:not([data-theme="dark"]) .location-picker-search::placeholder {
+  color: #58675e;
+  opacity: 1;
 }
 
 .home-search-icon {
@@ -1313,6 +1318,11 @@ html[data-theme="dark"] .expense-input:focus {
 
 @media (max-width: 340px) {
   .narrow-mobile-header .brand-wordmark-text { display: none; }
+}
+
+/* Signed-in public profile headers need space for menu, account and notifications. */
+@media (max-width: 360px) {
+  .public-profile-narrow-header .brand-wordmark-text { display: none; }
 }
 
 @media (max-width: 430px) {
@@ -2885,7 +2895,7 @@ html[data-theme="dark"] .public-site-search:hover { background: #29352f; }
 .premium-how-heading > p,
 .premium-provider-copy > p:first-child {
   margin-bottom: .55rem;
-  color: #657a70;
+  color: #58675e;
   font-size: .68rem;
   font-weight: 800;
   letter-spacing: .17em;
@@ -3174,7 +3184,7 @@ html[data-theme="dark"] .public-site-search:hover { background: #29352f; }
   -webkit-text-fill-color: white;
 }
 .premium-footer-brand > p { max-width: 16rem; margin-top: 1rem; color: #a8beb3; font-size: .8rem; line-height: 1.65; }
-.premium-footer-badge { display: block; width: 7.25rem; margin-top: 1rem; overflow: hidden; border-radius: .65rem; }
+.premium-footer-badge { display: block; width: 7.25rem; margin-top: 1rem; overflow: hidden; border-radius: .65rem; background: #ffffff; }
 .premium-footer-badge img { display: block; width: 100%; height: auto; }
 .premium-footer-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .premium-footer-actions > * { border: 1px solid rgba(255, 255, 255, .13) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .06) !important; padding: .5rem .75rem !important; color: #c7d7cf !important; font-size: .68rem !important; font-weight: 700 !important; }
@@ -3194,6 +3204,8 @@ html[data-theme="dark"] .premium-category-link { color: #e8f0ea; }
 html[data-theme="dark"] .premium-category-link:hover { background: #17211b; }
 html[data-theme="dark"] .premium-section-heading h2,
 html[data-theme="dark"] .premium-how-heading h2 { color: #f3f6f3; }
+html[data-theme="dark"] .premium-section-heading > div > p,
+html[data-theme="dark"] .premium-how-heading > p { color: var(--text-muted); }
 html[data-theme="dark"] .premium-service-card,
 html[data-theme="dark"] .premium-empty-state { border-color: #2e3832; background: #191d1b; }
 html[data-theme="dark"] .premium-service-image > div { background: #202b24; }
