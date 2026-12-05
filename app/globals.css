@@ -1315,6 +1315,11 @@ html[data-theme="dark"] .expense-input:focus {
   .narrow-mobile-header .brand-wordmark-text { display: none; }
 }
 
+/* Signed-in public profile headers need space for menu, account and notifications. */
+@media (max-width: 360px) {
+  .public-profile-narrow-header .brand-wordmark-text { display: none; }
+}
+
 @media (max-width: 430px) {
   .back-button {
     width: 2.75rem;
