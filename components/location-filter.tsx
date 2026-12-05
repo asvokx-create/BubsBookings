@@ -257,13 +257,13 @@ export default function LocationFilter({ initialLocation = "", initialRadius = 2
   const pickerContents = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p id={`${pickerId}-title`} className="text-xs font-bold uppercase tracking-[.14em] text-[#718078]">Choose your area</p>
+        <p id={`${pickerId}-title`} className="text-xs font-bold uppercase tracking-[.14em] text-[#58675e]">Choose your area</p>
         {phonePicker && <button ref={closeButtonRef} type="button" aria-label="Close location picker" onClick={() => closePicker()} className="min-h-11 shrink-0 rounded-full border border-[#183126]/15 px-3 text-sm font-bold hover:bg-[#edf3e7]">Close</button>}
       </div>
-      <label className="mt-4 block"><span className="sr-only">Enter city, state, or ZIP code</span><input value={location} onChange={(event) => { setLocation(event.target.value); setMessage(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void applyTypedLocation(); } }} placeholder="City, state, or ZIP code" inputMode="text" autoComplete="postal-code" className="w-full rounded-xl border border-[#183126]/15 bg-[#faf9f5] px-4 py-3 text-sm outline-none focus:border-[#4d725d]" /></label>
+      <label className="mt-4 block"><span className="sr-only">Enter city, state, or ZIP code</span><input value={location} onChange={(event) => { setLocation(event.target.value); setMessage(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void applyTypedLocation(); } }} placeholder="City, state, or ZIP code" inputMode="text" autoComplete="postal-code" className="location-picker-search w-full rounded-xl border border-[#183126]/15 bg-[#faf9f5] px-4 py-3 text-sm outline-none focus:border-[#4d725d]" /></label>
       <button type="button" onClick={useCurrentLocation} disabled={locating} className="mt-3 flex w-full items-center gap-2 rounded-xl border border-[#183126]/12 px-4 py-2.5 text-left text-sm font-bold transition hover:bg-[#edf3e7] disabled:opacity-60"><UiIcon name="locations" className="h-4 w-4" />{locating ? "Finding your city…" : "Use my current location"}</button>
       {message && <p className="mt-2 text-xs leading-5 text-[#6c7d74]">{message}</p>}
-      <p className="mt-5 text-xs font-bold text-[#718078]">Nearby cities</p>
+      <p className="mt-5 text-xs font-bold text-[#58675e]">Nearby cities</p>
       <div className="mt-2 grid grid-cols-2 gap-2">{location.trim() && nearby.map((area) => <button key={area.label} type="button" onClick={() => chooseLocation(area.label)} className="rounded-xl px-3 py-2 text-left text-sm transition hover:bg-[#edf3e7]"><span className="block font-semibold">{area.city}</span><span className="text-[11px] text-[#7a8881]">{typeof area.distance === "number" ? `${Math.round(area.distance)} mi away` : area.state}</span></button>)}</div>
       <button type="button" disabled={!location.trim() || resolving} onClick={() => void applyTypedLocation()} className="location-apply-button mt-4 w-full rounded-xl bg-[#183126] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#294b3c]">{resolving ? "Finding your area…" : "Use this area"}</button>
     </>
