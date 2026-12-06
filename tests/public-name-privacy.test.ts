@@ -61,8 +61,8 @@ test("public metadata and structured data keep the business identity", () => {
   const servicePage = read("app", "services", "[slug]", "page.tsx");
   const onboarding = read("app", "api", "providers", "onboarding", "route.ts");
 
-  assert.match(providerPage, /title = provider\.hasInPersonServices \? `\$\{provider\.businessName\}/);
-  assert.match(providerPage, /name: provider\.businessName/);
+  assert.match(providerPage, /title = businessDisplay\.isMultiBusiness \? `\$\{businessDisplay\.metadataName\} \| Provider account` : provider\.hasInPersonServices \? `\$\{businessDisplay\.displayName\}/);
+  assert.match(providerPage, /name: businessDisplay\.isMultiBusiness \? `\$\{businessDisplay\.metadataName\} \(provider account\)` : businessDisplay\.displayName/);
   assert.doesNotMatch(providerPage, /provider\.publicOwnerName/);
   assert.doesNotMatch(servicePage, /ownerName|personalName|publicOwnerName/);
   assert.match(onboarding, /slugifyProviderName\(business\)/);
