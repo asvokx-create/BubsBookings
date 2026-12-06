@@ -58,3 +58,11 @@ test("public placeholder and homepage eyebrow contrast retain separate dark-them
   }
   assert.match(css, /\.premium-footer-badge\s*\{[^}]*background: #ffffff;/);
 });
+
+
+test("provider remote availability uses the theme-aware accessible helper color", () => {
+  const profile = readFileSync("app/providers/[slug]/page.tsx", "utf8");
+  assert.match(profile, /text-\[#58675e\]"><UiIcon name="globe"[^>]*\/>Remote services available across the supported U\.S\. marketplace/);
+  assert.ok(contrast("58675e", "ffffff") >= 4.5);
+  assert.ok(contrast("a6a6ad", "1b221e") >= 4.5);
+});
