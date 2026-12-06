@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CALENDLY_OAUTH_SCOPES, calendlyApiUrl, calendlyScheduledEventStatus, calendlyWebhookOwnerUris } from "../lib/calendly-api.ts";
+import { CALENDLY_OAUTH_SCOPES, calendlyOAuthScopes, calendlyApiUrl, calendlyScheduledEventStatus, calendlyWebhookOwnerUris } from "../lib/calendly-api.ts";
 import { verifyCalendlyWebhookSignature } from "../lib/calendly-webhook.ts";
 
 const integration = readFileSync("lib/calendly.ts", "utf8");
@@ -28,7 +28,25 @@ test("Calendly OAuth uses PKCE and confidential-client authentication", () => {
   assert.match(integration, /client_id: calendlyConfiguration\(\)\.clientId/);
   assert.match(integration, /reason === "invalid_client"/);
   assert.deepEqual(CALENDLY_OAUTH_SCOPES, ["users:read", "scheduled_events:read", "webhooks:write"]);
-  assert.match(integration, /searchParams\.set\("scope", CALENDLY_OAUTH_SCOPES\.join\(" "\)\)/);
+  assert.match(integration, /searchParams\.set\("scope", calendlyOAuthScopes\(\{/);
+  assert.match(integration, /eventTypeRead: process\.env\.CALENDLY_EVENT_TYPE_READ_SCOPE_ENABLED/);
+  assert.match(integration, /callWrite: process\.env\.CALENDLY_CALL_WRITE_SCOPE_ENABLED/);
+});
+
+test("Calendly OAuth expands permissions only for explicit rollout flags", () => {
+  const base = ["users:read", "scheduled_events:read", "webhooks:write"];
+  assert.deepEqual(calendlyOAuthScopes(), base);
+  assert.deepEqual(calendlyOAuthScopes({ eventTypeRead: "false", callWrite: "false" }), base);
+  assert.deepEqual(calendlyOAuthScopes({ eventTypeRead: "TRUE", callWrite: "1" }), base);
+  assert.deepEqual(calendlyOAuthScopes({ eventTypeRead: "true" }), [...base, "event_types:read"]);
+  assert.deepEqual(calendlyOAuthScopes({ callWrite: "true" }), [...base, "event_types:read", "scheduled_events:write"]);
+  assert.deepEqual(calendlyOAuthScopes({ eventTypeRead: "true", callWrite: "true" }), [...base, "event_types:read", "scheduled_events:write"]);
+  assert.deepEqual(calendlyOAuthScopes(), base);
+  const envExample = readFileSync(".env.example", "utf8");
+  assert.match(envExample, /^CALENDLY_EVENT_TYPE_READ_SCOPE_ENABLED=false$/m);
+  assert.match(envExample, /^CALENDLY_CALL_WRITE_SCOPE_ENABLED=false$/m);
+  assert.match(envExample, /^CALENDLY_CALL_BOOKINGS_ENABLED=false$/m);
+  assert.match(envExample, /^CALENDLY_CALL_RECOVERY_ENABLED=false$/m);
 });
 
 test("Calendly API pagination cannot redirect credentialed requests to another origin", () => {
