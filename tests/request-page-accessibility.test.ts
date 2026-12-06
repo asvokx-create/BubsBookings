@@ -26,6 +26,7 @@ test("request form labels and privacy guidance use readable theme-aware text", (
   assert.match(form, /text-\[#58675e\]">\(optional\)/);
   assert.match(form, /text-\[#58675e\]">Provider responses, availability, prices, and bookings are not guaranteed\./);
   assert.match(date, /min-w-0 truncate text-\[#58675e\]/);
+  assert.match(date, /selectedValue \? "min-w-0 truncate font-semibold text-\[#58675e\]"/);
   assert.match(date, /bg-\[#e5eddf\] text-\[#58675e\]"><UiIcon name="calendar"/);
   assert.equal((page.match(/aria-hidden="true" className="font-bold text-\[#34704a\]">✓<\/span>/g) ?? []).length, 3);
   for (const bg of ["ffffff", "faf9f5", "e5eddf"]) assert.ok(contrast("58675e", bg) >= 4.5, bg);
