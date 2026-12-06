@@ -1320,6 +1320,11 @@ html[data-theme="dark"] .expense-input:focus {
   .narrow-mobile-header .brand-wordmark-text { display: none; }
 }
 
+/* The request page also shows the login and signup controls on 380px+ phones. */
+@media (max-width: 420px) {
+  .request-page-header .brand-wordmark-text { display: none; }
+}
+
 /* Signed-in public profile headers need space for menu, account and notifications. */
 @media (max-width: 360px) {
   .public-profile-narrow-header .brand-wordmark-text { display: none; }
