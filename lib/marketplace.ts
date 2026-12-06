@@ -513,7 +513,7 @@ async function getServicesForProvider(providerId: string) {
     `SELECT s.id::text, s.slug, s.title, s.category, s.delivery_type, s.remote_delivery_details, s.description, s.price_cents,
             s.duration_minutes, s.pricing_type, s.hourly_rate_cents, s.minimum_duration_minutes, s.maximum_duration_minutes, s.billing_increment_minutes, s.default_duration_minutes,
             p.id::text AS provider_id, p.public_profile_slug AS provider_slug, p.public_profile_visible AS provider_profile_visible,
-            s.business_name, CASE WHEN p.plan IN ('pro', 'business', 'owner') THEN COALESCE(s.city, p.city) ELSE p.city END AS city,
+            s.business_name, company.slug AS company_slug, CASE WHEN p.plan IN ('pro', 'business', 'owner') THEN COALESCE(s.city, p.city) ELSE p.city END AS city,
             CASE WHEN p.plan IN ('pro', 'business', 'owner') THEN COALESCE(s.state, p.state) ELSE p.state END AS state,
             CASE WHEN p.plan IN ('pro', 'business', 'owner') THEN s.booking_questions ELSE '[]'::jsonb END AS booking_questions, owner."emailVerified" AS email_verified,
             p.plan AS provider_plan, p.is_verified, p.screening_status, p.screening_checked_at, p.phone_verified, p.identity_verified, p.business_verified,
@@ -524,6 +524,7 @@ async function getServicesForProvider(providerId: string) {
             ), ARRAY[]::text[]) AS image_urls
      FROM services s
      JOIN provider_profiles p ON p.id = s.provider_id
+     LEFT JOIN provider_companies company ON company.id = s.company_id AND company.provider_id = p.id AND company.is_active = true
      JOIN "user" owner ON owner.id = p.user_id
      WHERE p.id = $1 AND p.is_active = true AND p.age_verification_status = 'verified'
        AND s.is_active = true AND s.provider_deleted_at IS NULL
