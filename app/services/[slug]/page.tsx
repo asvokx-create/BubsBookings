@@ -141,7 +141,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
                 <span className={styles.initials} aria-hidden="true">{initials || "•"}</span>
                 <div>
                   <h2 id="listing-provider-name">
-                    {companyHref ? <ExplainedUi id="service-provider-help" align="start" interactive explanation="This is the business responsible for delivering the service. Open the business name to see its public page and related services."><Link href={companyHref}>{service.provider}</Link></ExplainedUi> : providerProfileHref ? <Link href={providerProfileHref}>{service.provider}</Link> : service.provider}
+                    {companyHref ? <ExplainedUi id="service-provider-help" interactive explanation="This is the business responsible for delivering the service. Open the business name to see its public page and related services." align="start"><Link href={companyHref}>{service.provider}</Link></ExplainedUi> : providerProfileHref ? <Link href={providerProfileHref}>{service.provider}</Link> : service.provider}
                   </h2>
                   <p>{service.category}</p>
                 </div>
