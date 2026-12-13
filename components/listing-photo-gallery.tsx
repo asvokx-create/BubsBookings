@@ -13,9 +13,10 @@ type ListingPhotoGalleryProps = {
   fallbackGradient: string;
   fallbackCategory: string;
   children?: ReactNode;
+  detailVariant?: boolean;
 };
 
-export default function ListingPhotoGallery({ images, title, fallbackGradient, fallbackCategory, children }: ListingPhotoGalleryProps) {
+export default function ListingPhotoGallery({ images, title, fallbackGradient, fallbackCategory, children, detailVariant = false }: ListingPhotoGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
   const touchStart = useRef<number | null>(null);
@@ -62,12 +63,16 @@ export default function ListingPhotoGallery({ images, title, fallbackGradient, f
     };
   });
 
+  const cinematographyFallback = detailVariant && fallbackCategory.toLowerCase() === "videography";
   if (!images.length) {
     return (
-      <div className={`relative h-72 overflow-hidden rounded-[2.5rem] bg-gradient-to-br sm:h-[420px] ${fallbackGradient}`}>
+      <div className={`relative overflow-hidden ${detailVariant ? "aspect-[1.95] rounded-[1.3rem]" : "h-72 rounded-[2.5rem] sm:h-[420px]"} bg-gradient-to-br ${fallbackGradient}`}>
+        {cinematographyFallback ? <Image src="/listing-category-videography.svg" alt="" aria-hidden="true" fill unoptimized loading="eager" fetchPriority="high" sizes="(max-width: 1023px) 100vw, 900px" className="object-cover" /> : <>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(255,255,255,.4),transparent_28%)]" />
         <div className="absolute bottom-[-40%] left-[18%] h-[90%] w-[80%] rounded-[50%] border-[36px] border-white/20" />
         <ServiceCategoryIcon category={fallbackCategory} className="!absolute bottom-8 right-10 h-28 min-h-28 w-28 min-w-28 opacity-90 sm:h-32 sm:min-h-32 sm:w-32 sm:min-w-32 [&_svg]:h-20 [&_svg]:w-20" />
+        </>}
+        {detailVariant && <span className="absolute bottom-3 left-3 rounded-lg bg-[#13261f] px-2.5 py-1 text-xs font-semibold text-white">Category image</span>}
         {children}
       </div>
     );
@@ -86,7 +91,7 @@ export default function ListingPhotoGallery({ images, title, fallbackGradient, f
   return (
     <section aria-label={`${title} photo gallery`}>
       <div
-        className="group relative h-72 touch-pan-y overflow-hidden rounded-[2.5rem] bg-[#e5e8e2] shadow-[0_16px_45px_rgba(24,49,38,.1)] sm:h-[420px]"
+        className={`group relative touch-pan-y overflow-hidden bg-[#e5e8e2] ${detailVariant ? "aspect-[1.95] rounded-[1.3rem]" : "h-72 rounded-[2.5rem] shadow-[0_16px_45px_rgba(24,49,38,.1)] sm:h-[420px]"}`}
         onTouchStart={startSwipe}
         onTouchEnd={finishSwipe}
       >

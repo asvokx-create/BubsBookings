@@ -31,12 +31,14 @@ test("marketplace helper labels meet normal-text light-theme contrast", () => {
     assert.ok(source.includes("text-[#58675e]"), path);
   }
 
-  const guestCard = readFileSync("app/services/[slug]/booking-card.tsx", "utf8")
-    .split("\n").find((line) => line.includes(">Account required</p>"));
-  assert.ok(guestCard);
-  assert.ok(!guestCard.includes("text-[#6a7c72]"));
-  assert.ok(!guestCard.includes("text-[#6c7b74]"));
-  assert.ok(guestCard.includes("text-[#58675e]"));
+  const bookingCard = readFileSync("app/services/[slug]/booking-card.tsx", "utf8");
+  const detailCss = readFileSync("app/services/[slug]/listing-detail.module.css", "utf8");
+  assert.match(bookingCard, /className=\{styles.bookingHint\}>You’ll need an account/);
+  assert.match(detailCss, /\.bookingHint \{[^}]*color: var\(--detail-muted\)/);
+  assert.match(detailCss, /--detail-muted: #4b5d54/);
+  assert.match(detailCss, /--detail-muted: #c0d0c5/);
+  assert.ok(contrast("4b5d54", "ffffff") >= 4.5);
+  assert.ok(contrast("c0d0c5", "1c2821") >= 4.5);
 
   for (const background of ["ffffff", "f8f8f4", "f3f3f3", "f5f5ef"]) {
     assert.ok(contrast("58675e", background) >= 4.5, background);

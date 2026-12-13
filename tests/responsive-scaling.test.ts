@@ -21,15 +21,14 @@ test("shared layout tokens cap reading, content, marketplace, and dashboard widt
 test("large displays gain useful columns without allowing cards and booking panels to stretch", () => {
   const home = read("app", "page.tsx");
   const listing = read("app", "services", "[slug]", "page.tsx");
-  const bookingPanel = read("components", "stationary-booking-panel.tsx");
+  const detailCss = read("app", "services", "[slug]", "listing-detail.module.css");
   const css = read("app", "globals.css");
 
   assert.match(home, /premium-listing-grid/);
   assert.match(css, /\.premium-listing-grid \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); gap: \.9rem; margin-top: 1\.75rem;/);
-  assert.match(listing, /minmax\(20rem,25rem\)/);
-  assert.match(bookingPanel, /service-booking-panel/);
-  assert.match(listing, /service-booking-column/);
-  assert.match(css, /\.service-booking-column[\s\S]*?max-width: 25rem/);
+  assert.match(listing, /styles.sidebar/);
+  assert.match(detailCss, /grid-template-columns: minmax\(0,1\.62fr\) minmax\(20rem,1fr\)/);
+  assert.match(detailCss, /width: min\(100%, 94rem\)/);
 });
 
 test("application shells and messages use bounded wide-screen layouts", () => {

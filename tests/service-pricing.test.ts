@@ -68,6 +68,8 @@ test("listing card and details share the same displayed price formatter", () => 
   const detail = readFileSync(new URL("../app/services/[slug]/page.tsx", import.meta.url), "utf8");
   const card = readFileSync(new URL("../components/service-listing-card.tsx", import.meta.url), "utf8");
   assert.match(detail, /const priceLabel = formatServicePrice\(service\)/);
-  assert.match(detail, /const startingPrice = service\.pricingType === "FIXED"\s*\? priceLabel/);
+  const bookingCard = readFileSync(new URL("../app/services/[slug]/booking-card.tsx", import.meta.url), "utf8");
+  assert.match(bookingCard, /quoteOnly \? "Request a Quote" : formatMoney\(displayedServiceSubtotalCents \/ 100\)/);
+  assert.match(bookingCard, /CUSTOMER_SERVICE_FEE_CENTS/);
   assert.match(card, /formatServicePrice\(service\)/);
 });
