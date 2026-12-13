@@ -6,16 +6,16 @@ import test from "node:test";
 const root = process.cwd();
 const read = (...parts: string[]) => readFileSync(join(root, ...parts), "utf8");
 
-test("homepage search exposes a compact accessible delivery control on phones", () => {
+test("homepage search uses the accessible delivery selector after city on phones", () => {
   const search = read("components", "home-service-search.tsx");
-  const css = read("app", "globals.css");
-
+  const location = read("components", "location-filter.tsx");
+  const css = read("app", "home-marketplace-preview.css");
   assert.match(search, /type="hidden" name="delivery" value=\{delivery\}/);
-  assert.match(search, /role="group" aria-label="Service delivery type"/);
-  assert.match(search, /aria-pressed=\{delivery === option\}/);
-  assert.match(css, /\.home-search-delivery-mobile[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(css, /\.home-search-location \.location-filter \{ flex-direction: column/);
-  assert.match(css, /\.home-search-location \.location-filter-radius \{ width: 100%/);
+  assert.match(search, /<CustomSelect ariaLabel="Service delivery type"/);
+  assert.match(search, /beforeRadius=\{<div className="home-v2-phone-delivery">\{deliverySelect\}/);
+  assert.match(location, /<\/details>\s*\{beforeRadius\}\s*<div className="location-filter-radius/);
+  assert.match(css, /@media \(max-width: 767px\)[\s\S]*?\.home-v2-wide-delivery[\s\S]*?display: none/);
+  assert.match(search, /restorePhoneDeliveryFocus[\s\S]*?\.custom-select-trigger"\)\?\.focus\(\)/);
 });
 
 test("homepage search prompt keeps the remaining width beside its icon", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import LocationFilter from "@/components/location-filter";
 import ServiceSearchAssist from "@/components/service-search-assist";
 import CustomSelect from "@/components/custom-select";
@@ -35,34 +35,52 @@ export default function HomeServiceSearch({
 }) {
   const [delivery, setDelivery] = useState<HomeDeliveryFilter>(initialDelivery);
 
+  const formRef = useRef<HTMLFormElement>(null);
+  const restorePhoneDeliveryFocus = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!restorePhoneDeliveryFocus.current) return;
+    restorePhoneDeliveryFocus.current = false;
+    formRef.current?.querySelector<HTMLButtonElement>(".home-v2-phone-delivery .custom-select-trigger")?.focus();
+  }, [delivery]);
+
+  function changeDelivery(value: HomeDeliveryFilter) {
+    // The phone selector moves between the location and remote groups.
+    restorePhoneDeliveryFocus.current = value !== delivery
+      && (value === "REMOTE" || delivery === "REMOTE")
+      && window.matchMedia("(max-width: 767px)").matches;
+    setDelivery(value);
+  }
+
+  const deliverySelect = (
+    <div className="home-search-delivery relative flex min-h-14 items-center gap-3 rounded-full border border-[#183126]/10 bg-[#f6f8f3] px-5 lg:min-w-[190px] xl:min-w-[220px]">
+      <span className="home-search-delivery-icon grid h-9 w-9 shrink-0 place-items-center rounded-full" aria-hidden="true"><DeliveryIcon delivery={delivery}/></span>
+      <CustomSelect ariaLabel="Service delivery type" value={delivery} options={DELIVERY_OPTIONS} onChange={(value) => changeDelivery(value as HomeDeliveryFilter)} className="min-w-0 flex-1" buttonClassName="home-search-delivery-select min-h-11 text-sm font-bold" menuClassName="w-56" />
+    </div>
+  );
+
   return (
-    <form action="/#nearby-listings" className="home-search-bar relative z-40 mt-12 flex w-full max-w-6xl flex-col gap-2 overflow-visible rounded-3xl border border-white bg-white/92 px-3.5 py-2.5 shadow-[0_24px_65px_rgba(24,49,38,.16)] backdrop-blur-xl lg:flex-row lg:items-center lg:rounded-full">
+    <form ref={formRef} action="/#nearby-listings" className="home-search-bar relative z-40 mt-12 flex w-full max-w-6xl flex-col gap-2 overflow-visible rounded-3xl border border-white bg-white/92 px-3.5 py-2.5 shadow-[0_24px_65px_rgba(24,49,38,.16)] backdrop-blur-xl lg:flex-row lg:items-center lg:rounded-full">
       <ServiceSearchAssist id="home-service-search" defaultValue={initialQuery} placeholder="What service do you need?" className="home-search-input flex min-w-0 flex-1 items-center rounded-full px-4 sm:px-5 xl:min-w-[360px] xl:px-6" inputClassName="min-w-0 flex-1 py-4 outline-none" iconClassName="home-search-icon mr-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-base xl:mr-3" />
 
       <input type="hidden" name="delivery" value={delivery} />
-      <div className="home-search-delivery-mobile" role="group" aria-label="Service delivery type">
-        {(["ALL", "IN_PERSON", "REMOTE"] as const).map((option) => (
-          <button key={option} type="button" aria-pressed={delivery === option} onClick={() => setDelivery(option)}>
-            {option === "ALL" ? "All" : option === "IN_PERSON" ? "In person" : "Remote"}
-          </button>
-        ))}
-      </div>
-
-      <div className="home-search-delivery home-search-delivery-desktop relative flex min-h-14 items-center gap-3 rounded-full border border-[#183126]/10 bg-[#f6f8f3] px-5 lg:min-w-[190px] xl:min-w-[220px]">
-        <span className="home-search-delivery-icon grid h-9 w-9 shrink-0 place-items-center rounded-full" aria-hidden="true"><DeliveryIcon delivery={delivery}/></span>
-        <CustomSelect ariaLabel="Service delivery type" value={delivery} options={DELIVERY_OPTIONS} onChange={(value) => setDelivery(value as HomeDeliveryFilter)} className="min-w-0 flex-1" buttonClassName="home-search-delivery-select min-h-11 text-sm font-bold" menuClassName="w-56" />
-      </div>
+      <div className="home-v2-wide-delivery">{deliverySelect}</div>
 
       {delivery !== "REMOTE" ? (
         <div className="home-search-location lg:min-w-[330px] xl:min-w-[365px]">
-          <LocationFilter key={`${initialLocation}:${initialRadius}`} initialLocation={initialLocation} initialRadius={initialRadius} restoreRemembered={restoreRemembered} autoSubmitLocation autoSubmitRadius requestLocationOnFirstVisit />
+          <LocationFilter key={`${initialLocation}:${initialRadius}`} initialLocation={initialLocation} initialRadius={initialRadius} restoreRemembered={restoreRemembered} autoSubmitLocation autoSubmitRadius requestLocationOnFirstVisit beforeRadius={<div className="home-v2-phone-delivery">{deliverySelect}</div>} />
         </div>
       ) : (
-        <div className="home-search-remote flex min-h-14 items-center gap-2 rounded-lg bg-[#edf3e7] px-5 text-sm font-bold text-[#4f695a] lg:min-w-[250px]"><UiIcon name="globe" className="h-4 w-4" />Search without a distance limit</div>
+        <div className="home-v2-remote-area">
+          <div className="home-v2-phone-delivery">{deliverySelect}</div>
+          <div className="home-search-remote flex min-h-14 items-center gap-2 rounded-lg px-5 text-sm"><UiIcon name="globe" className="h-4 w-4" />Search without a distance limit</div>
+        </div>
       )}
 
       <button type="submit" className="home-search-submit rounded-full bg-[#eee25a] px-5 py-3 text-sm font-bold text-[#183126] transition hover:bg-[#f5ea6b]">
+        <UiIcon name="search" className="home-v2-search-submit-phone" />
         Search services
+        <UiIcon name="arrow-right" className="home-v2-search-submit-wide" />
       </button>
     </form>
   );

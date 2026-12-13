@@ -113,7 +113,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const currentResultsPath = marketplaceHref();
 
   return (
-    <main className="premium-home min-h-screen overflow-x-clip bg-[#faf9f4] text-[#102d22]">
+    <main className="premium-home home-v2 min-h-screen overflow-x-clip bg-[#faf9f4] text-[#102d22]">
       <SearchResultsAnalytics query={query} category={selectedCategory} delivery={initialDelivery} location={location} radiusMiles={radius} resultCount={servicesWithinRange.length} />
       <section className="premium-hero marketplace-hero" aria-labelledby="premium-home-heading">
 
@@ -126,29 +126,30 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <Link href="/guides">Guides</Link>
             </nav>
             <div className="premium-header-actions flex items-center gap-2">
-              <MobileSiteNav home />
               <div className="home-header-account"><AccountNav /></div>
+              <MobileSiteNav home />
             </div>
           </div>
         </header>
 
-        <div className="premium-hero-content site-container px-4 sm:px-6">
-          <div className="premium-hero-copy">
-            <h1 id="premium-home-heading">Find local and <span>online services.</span></h1>
-            <p>Compare options and book the right provider for the job.</p>
+        <div className="home-v2-hero-body">
+          <div className="premium-hero-content site-container px-4 sm:px-6">
+            <div className="premium-hero-copy">
+              <h1 id="premium-home-heading">Find the right help.</h1>
+              <p>Compare local and online services, then book the right provider for the job.</p>
+            </div>
           </div>
-          <div className="marketplace-hero-art" aria-hidden="true" />
-        </div>
 
-        <div className="premium-search-dock site-container px-4 sm:px-6">
-          <HomeServiceSearch initialDelivery={initialDelivery} initialQuery={query} initialLocation={location} initialRadius={radius} restoreRemembered={!requestedLocation} />
+          <div className="premium-search-dock site-container px-4 sm:px-6">
+            <HomeServiceSearch initialDelivery={initialDelivery} initialQuery={query} initialLocation={location} initialRadius={radius} restoreRemembered={!requestedLocation} />
+          </div>
         </div>
       </section>
 
       <HomeAnalyticsChoicesSlot />
 
       <section aria-labelledby="category-heading" className="premium-categories site-container px-4 sm:px-6">
-        <h2 id="category-heading" className="sr-only">Browse service categories</h2>
+        <h2 id="category-heading" className="home-v2-category-heading">Browse by category</h2>
         <div className="premium-category-row">
           {HOME_CATEGORIES.map(({ label, category }) => {
             const categoryParams = new URLSearchParams({ category, radius: String(radius) });
