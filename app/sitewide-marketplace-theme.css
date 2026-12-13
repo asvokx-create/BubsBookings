@@ -1,0 +1,218 @@
+/* Approved BubsBookings sitewide palette. Site ownership stays on the
+   existing components: this sheet does not change routes or interactions. */
+html.sitewide-v2 {
+  --site-oat: #f7f3eb;
+  --site-paper: #fffefb;
+  --site-ink: #1b2924;
+  --site-muted: #4c5a53;
+  --site-sage: #edf0e3;
+  --site-moss: #344b41;
+  --site-line: #d4d9d1;
+  --site-hover: #efefe8;
+  --site-focus: #426554;
+  --site-action: #f4e16e;
+  --bb-canvas: var(--site-oat);
+  --bb-surface: var(--site-paper);
+  --bb-surface-muted: var(--site-sage);
+  --bb-green-soft: var(--site-sage);
+  --bb-text-muted: var(--site-muted);
+  --bb-border: var(--site-line);
+  --bb-border-strong: #a7b1a7;
+  --bb-secondary-hover: var(--site-hover);
+  --bb-forest: var(--site-ink);
+  --bb-yellow: var(--site-action);
+  --background: var(--site-oat);
+  --surface: var(--site-paper);
+  --foreground: var(--site-ink);
+  --surface-muted: var(--site-sage);
+  --muted: var(--site-muted);
+  --line: var(--site-line);
+}
+
+html.sitewide-v2[data-theme="dark"] {
+  --site-oat: #191c1a;
+  --site-paper: #202321;
+  --site-ink: #f2f4ef;
+  --site-muted: #bdc7bd;
+  --site-sage: #29352d;
+  --site-moss: #cee0cf;
+  --site-line: #70786f;
+  --site-hover: #303731;
+  --site-focus: #b9dcbd;
+  --bb-border-strong: #8e978d;
+  --card: var(--site-paper);
+  --card-hover: var(--site-hover);
+  --input: #262d28;
+  --input-hover: #303731;
+  --input-focus: #333d35;
+  --border: var(--site-line);
+  --divider: #444e46;
+  --text-primary: var(--site-ink);
+  --text-secondary: var(--site-muted);
+  --text-muted: var(--site-muted);
+  --modal: var(--site-paper);
+  /* Keep the semantic badge, link and error colours from the existing theme. */
+  --bb-forest: #1b2924;
+}
+
+html.sitewide-v2 body {
+  background: var(--site-oat) !important;
+  color: var(--site-ink);
+}
+
+/* All page routes inherit the same canvas. The approved homepage has its
+   own scoped layout, as do checkout controls, banners and state badges. */
+html.sitewide-v2 main:not(.home-v2) {
+  background-color: var(--site-oat) !important;
+  color: var(--site-ink);
+}
+
+html.sitewide-v2 main:not(.home-v2) > header,
+html.sitewide-v2 main:not(.home-v2) .public-site-header {
+  background: var(--site-paper) !important;
+  border-color: var(--site-line) !important;
+  color: var(--site-ink);
+}
+
+html.sitewide-v2 main:not(.home-v2) .public-site-nav a {
+  color: var(--site-ink);
+}
+
+html.sitewide-v2 main:not(.home-v2) .public-site-logo .brand-mark {
+  box-shadow: none;
+}
+
+/* Only neutral containers change; coloured alerts and notices still
+   convey state, and public service photos keep their original styling. */
+html.sitewide-v2 main:not(.home-v2)
+  :where(section, article, aside)[class~="bg-white"][class*="rounded"],
+html.sitewide-v2 main:not(.home-v2)
+  :where(.bb-card, .bb-surface, .admin-table-scroll, .pricing-plan-card, .legal-section) {
+  background-color: var(--site-paper) !important;
+  border-color: var(--site-line) !important;
+}
+
+/* The legacy headers used white text on large dark-green slabs. */
+html.sitewide-v2 .legal-page .legal-hero,
+html.sitewide-v2 .pricing-page .pricing-hero {
+  background: var(--site-oat) !important;
+  border-color: var(--site-line) !important;
+  color: var(--site-ink) !important;
+  box-shadow: none !important;
+}
+
+html.sitewide-v2 .legal-hero > [aria-hidden="true"] {
+  display: none;
+}
+
+html.sitewide-v2 :is(.legal-hero, .pricing-hero) h1 {
+  color: var(--site-ink) !important;
+  text-shadow: none;
+}
+html.sitewide-v2 .legal-page .legal-hero > div > p,
+html.sitewide-v2 .pricing-page .pricing-hero > div > p {
+  color: var(--site-muted) !important;
+}
+html.sitewide-v2 .legal-hero > div:not([aria-hidden="true"]) > div {
+  background: var(--site-sage);
+  border-color: var(--site-line);
+  color: var(--site-moss);
+}
+html.sitewide-v2 .legal-page .legal-toc {
+  background: var(--site-sage) !important;
+  border-color: var(--site-line) !important;
+}
+html.sitewide-v2 .legal-toc :where(p, a) {
+  color: var(--site-moss) !important;
+}
+html.sitewide-v2 .legal-toc a:hover {
+  background: var(--site-hover) !important;
+}
+
+/* Workspace rails match the mockup without rewriting access or navigation. */
+html.sitewide-v2 :is(.dashboard-sidebar-nav, .admin-nav-shell) {
+  background: var(--site-paper) !important;
+  border-color: var(--site-line) !important;
+  color: var(--site-ink) !important;
+}
+
+html.sitewide-v2 :is(.dashboard-sidebar-nav, .admin-nav-shell)
+  :where(.dashboard-nav-group, p[class~="text-[#aabdb3]"]) {
+  color: var(--site-muted) !important;
+}
+
+html.sitewide-v2 :is(.dashboard-sidebar-nav, .admin-nav-shell)
+  :where(nav, div, p, button)[class*="border-white/"] {
+  border-color: var(--site-line) !important;
+}
+
+html.sitewide-v2 :is(.dashboard-sidebar-nav, .admin-nav-shell)
+  :where(a, button):not(.dashboard-nav-link-active):not([aria-current="page"]) {
+  color: var(--site-ink) !important;
+}
+
+html.sitewide-v2 :is(.dashboard-sidebar-nav, .admin-nav-shell)
+  :where(a, button):not(.dashboard-nav-link-active):not([aria-current="page"]):hover {
+  background: var(--site-hover) !important;
+}
+
+html.sitewide-v2 :is(.dashboard-nav-link-active, .admin-nav-shell [aria-current="page"]) {
+  background: var(--site-sage) !important;
+  color: var(--site-moss) !important;
+  box-shadow: none !important;
+}
+html.sitewide-v2 .dashboard-nav-icon {
+  color: var(--site-moss);
+  background: var(--site-sage);
+}
+
+html.sitewide-v2 :where(.account-area, .provider-area, .admin-area, .affiliate-page)
+  table :where(thead, th) {
+  background-color: var(--site-sage);
+  color: var(--site-moss);
+}
+html.sitewide-v2 :where(.account-area, .provider-area, .admin-area, .affiliate-page)
+  :is(.admin-table-scroll, .bb-table-shell) {
+  background-color: var(--site-paper);
+  border-color: var(--site-line);
+}
+
+/* The brand footer remains an intentional contrast zone. */
+
+html.sitewide-v2[data-theme="dark"] {
+  --surface-elevated: var(--site-paper);
+}
+
+/* Keep the header and cells paired in both themes; don't restyle status pills. */
+html.sitewide-v2 :where(.account-area, .provider-area, .admin-area, .affiliate-page) table thead {
+  background-color: var(--site-sage) !important;
+  color: var(--site-moss) !important;
+}
+html.sitewide-v2 :where(.account-area, .provider-area, .admin-area, .affiliate-page) table tbody > tr {
+  background-color: var(--site-paper);
+}
+html.sitewide-v2 :where(.account-area, .provider-area, .admin-area, .affiliate-page) table tbody > tr:hover {
+  background-color: var(--site-hover);
+}
+
+html.sitewide-v2 main:not(.home-v2) .partners-hero {
+  background: var(--site-oat) !important;
+  border-color: var(--site-line) !important;
+}
+
+
+/* Retain the warning panel; its neutral progress count needs both theme colours. */
+html.sitewide-v2 #activation-checklist > div > span {
+  background: var(--site-sage) !important;
+  color: var(--site-moss) !important;
+}
+
+html.sitewide-v2[data-theme="dark"] #activation-checklist li span[class~="bg-[#e7f0e6]"] {
+  background: #294236 !important;
+  color: var(--success) !important;
+}
+
+html.sitewide-v2[data-theme="dark"] #activation-checklist li span[class~="bg-[#fff1bd]"] {
+  background: #463b21 !important;
+  color: var(--warning) !important;
+}
