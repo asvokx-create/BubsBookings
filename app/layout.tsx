@@ -14,6 +14,7 @@ import AffiliateAttributionTracker from "@/components/affiliate-attribution-trac
 import GrowthAttributionTracker from "@/components/growth-attribution-tracker";
 import { AnalyticsConsentManager, AnalyticsConsentPlacement } from "@/components/analytics-consent";
 import "./globals.css";
+import "./sitewide-marketplace-theme.css";
 
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 const localFontVariable = { "--font-manrope": '"Manrope", "Segoe UI", Arial, sans-serif' } as CSSProperties;
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className="h-full antialiased"
+      className="sitewide-v2 h-full antialiased"
       style={localFontVariable}
     >
       <body className="min-h-full flex flex-col">
