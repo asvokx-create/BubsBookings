@@ -170,3 +170,14 @@ test("provider pricing is in desktop homepage navigation and the mobile drawer",
   const drawer = read("components", "mobile-site-nav.tsx");
   assert.match(drawer, /\["Pricing", "\/pricing"\]/);
 });
+
+test("empty-results buttons do not style the inline privacy-policy link inside the form", () => {
+  const home = read("app", "page.tsx");
+  const css = read("app", "globals.css");
+  const form = read("components", "service-demand-capture.tsx");
+  const empty = home.split('className="premium-empty-state"')[1];
+  assert.match(empty, /className="premium-empty-actions[^"]*"[\s\S]*?Request this service[\s\S]*?<\/div>[\s\S]*?<ServiceDemandCapture/);
+  assert.match(css, /\.premium-empty-state > \.premium-empty-actions > a \{[^}]*padding:/);
+  assert.doesNotMatch(css, /\.premium-empty-state\s+a\s*\{/);
+  assert.match(form, /<Link href="\/privacy" className="font-bold underline">Privacy Policy<\/Link>/);
+});

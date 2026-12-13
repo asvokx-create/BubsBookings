@@ -3049,7 +3049,7 @@ html[data-theme="dark"] .public-site-search:hover { background: #29352f; }
 .premium-empty-state > svg { width: 3rem; height: 3rem; }
 .premium-empty-state h3 { margin-top: .8rem; font-size: 1.4rem; font-weight: 800; }
 .premium-empty-state p { margin-top: .35rem; color: #687a71; }
-.premium-empty-state a { margin-top: 1rem; border-radius: 999px; background: var(--premium-accent); padding: .75rem 1.1rem; font-weight: 800; }
+.premium-empty-state > .premium-empty-actions > a { margin-top: 1rem; border-radius: 999px; background: var(--premium-accent); padding: .75rem 1.1rem; font-weight: 800; }
 
 .premium-how {
   display: grid;
