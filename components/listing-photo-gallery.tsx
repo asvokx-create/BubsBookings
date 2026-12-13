@@ -63,11 +63,15 @@ export default function ListingPhotoGallery({ images, title, fallbackGradient, f
     };
   });
 
-  const cinematographyFallback = detailVariant && fallbackCategory.toLowerCase() === "videography";
+  const useVideographyCover = detailVariant && fallbackCategory.trim().toLowerCase() === "videography";
   if (!images.length) {
     return (
       <div className={`relative overflow-hidden ${detailVariant ? "aspect-[1.95] rounded-[1.3rem]" : "h-72 rounded-[2.5rem] sm:h-[420px]"} bg-gradient-to-br ${fallbackGradient}`}>
-        {cinematographyFallback ? <Image src="/listing-category-videography.svg" alt="" aria-hidden="true" fill unoptimized loading="eager" fetchPriority="high" sizes="(max-width: 1023px) 100vw, 900px" className="object-cover" /> : <>
+        {useVideographyCover ? (
+          <div aria-hidden="true" className="absolute inset-0 grid place-items-center bg-[#e6ece3] bg-[url('/listing-card-contours.svg')] bg-cover bg-center [html[data-theme=dark]_&]:bg-[#26342d]">
+            <ServiceCategoryIcon category="Videography" compact className="h-[4.25rem] min-h-[4.25rem] w-[4.25rem] min-w-[4.25rem] rounded-[1.15rem] border border-white/70 [&_svg]:h-10 [&_svg]:w-10" />
+          </div>
+        ) : <>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(255,255,255,.4),transparent_28%)]" />
         <div className="absolute bottom-[-40%] left-[18%] h-[90%] w-[80%] rounded-[50%] border-[36px] border-white/20" />
         <ServiceCategoryIcon category={fallbackCategory} className="!absolute bottom-8 right-10 h-28 min-h-28 w-28 min-w-28 opacity-90 sm:h-32 sm:min-h-32 sm:w-32 sm:min-w-32 [&_svg]:h-20 [&_svg]:w-20" />
