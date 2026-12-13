@@ -6,7 +6,7 @@ import { authClient } from "@/lib/auth-client";
 import NotificationBell from "@/components/notification-bell";
 import ProfileAvatar from "@/components/profile-avatar";
 
-export default function AccountNav() {
+export default function AccountNav({ projectsActive = false }: { projectsActive?: boolean } = {}) {
   const { data: session, isPending } = authClient.useSession();
   const mounted = useSyncExternalStore(() => () => undefined, () => true, () => false);
   const [affiliateAccess,setAffiliateAccess]=useState<{userId:string;isAffiliate:boolean}|null>(null);
@@ -35,7 +35,7 @@ export default function AccountNav() {
           <ProfileAvatar name={name} imageUrl={session.user.image} className="h-8 w-8 text-xs" />
           <span className="hidden sm:inline">My account</span>
         </Link>
-        <Link href="/account/projects" className="hidden rounded-full px-3 py-2 text-sm font-bold md:inline-flex">Projects</Link><NotificationBell />
+        <Link href="/account/projects" aria-current={projectsActive ? "page" : undefined} className={`hidden rounded-full px-3 py-2 text-sm font-bold md:inline-flex ${projectsActive ? "underline decoration-2 underline-offset-8" : ""}`}>Projects</Link><NotificationBell />
       </div>
     );
   }

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import UiIcon from "@/components/ui-icon";
+import styles from "./customer-hourly-projects.module.css";
 import { liveProjectSeconds } from "@/components/hourly-project-display";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
@@ -33,7 +35,35 @@ export function HourlyProjectList({ mode }: { mode: "customer" | "provider" }) {
     finally { setLoading(false); }
   }, [mode]);
   useEffect(() => { const initial = setTimeout(() => void load(), 0); return () => clearTimeout(initial); }, [load]);
-  return <Shell mode={mode}><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-bold">Hourly projects</h1><p className="mt-2 text-sm leading-6 text-[#687a70]">Tracked work, a clear limit, and one reviewed final payment. Existing prepaid bookings remain in Bookings.</p></div><button className={secondary} disabled={loading} onClick={() => void load()}>{loading ? "Refreshing…" : "Refresh"}</button></div>{error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}{!projects && loading && <p role="status">Loading projects…</p>}{projects?.length === 0 && <section className={card}><h2 className="text-xl font-bold">No hourly projects yet</h2><p className="mt-3 text-sm">{mode === "customer" ? "Request a project from an hourly service listing. Set a maximum approved work limit without buying hours upfront." : "Customer requests from your hourly listings will appear here."}</p><Link href={mode === "customer" ? "/services" : "/provider/dashboard/services"} className={`${primary} mt-5 inline-flex`}>{mode === "customer" ? "Find a service" : "Manage listings"}</Link></section>}<div className="space-y-3">{projects?.map(project => <Link key={project.id} className={`${card} block transition hover:border-[#183126]/40`} href={`${mode === "provider" ? "/provider/dashboard/projects" : "/account/projects"}/${project.id}`}><div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-bold">{project.title}</h2><span className="rounded-full bg-[#edf3e7] px-3 py-1 text-xs font-bold">{labels[project.status]}</span></div><p className="mt-2 text-sm">{mode === "customer" ? project.providerName : project.customerName}</p><p className="mt-3 text-sm text-[#687a70]">{money(project.hourlyRateCents)}/hour · {project.billableMinutes ?? 0} recorded minutes · {project.capMinutes} minute limit</p></Link>)}</div></Shell>;
+  const projectCards = (projects?.map(project => <Link key={project.id} className={`${card} block transition hover:border-[#183126]/40`} href={`${mode === "provider" ? "/provider/dashboard/projects" : "/account/projects"}/${project.id}`}><div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-bold">{project.title}</h2><span className="rounded-full bg-[#edf3e7] px-3 py-1 text-xs font-bold">{labels[project.status]}</span></div><p className="mt-2 text-sm">{mode === "customer" ? project.providerName : project.customerName}</p><p className="mt-3 text-sm text-[#687a70]">{money(project.hourlyRateCents)}/hour · {project.billableMinutes ?? 0} recorded minutes · {project.capMinutes} minute limit</p></Link>));
+  if (mode === "customer") {
+    return (
+      <main className={styles.page}>
+        <div className={styles.content}>
+          <Link href="/account" className={styles.back}><UiIcon name="arrow-left" />Back to my account</Link>
+          <div className={styles.heading}>
+            <h1>Hourly projects</h1>
+            <button type="button" className={styles.refresh} disabled={loading} onClick={() => void load()}>
+              <UiIcon name="refresh" />{loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
+          {error && <p role="alert" className={styles.error}>{error}</p>}
+          {!projects && !error && <p role="status" className={styles.loading}>Loading projects…</p>}
+          {projects?.length === 0 && !error && (
+            <section className={styles.empty} aria-labelledby="hourly-projects-empty">
+              <span className={styles.clock} aria-hidden="true"><UiIcon name="clock" /></span>
+              <h2 id="hourly-projects-empty">No hourly projects yet</h2>
+              <p>Set a time limit, track hours, and review the final timesheet before you pay.</p>
+              <Link href="/services?hourly=1" className={styles.browse}>Find an hourly service <UiIcon name="arrow-right" /></Link>
+            </section>
+          )}
+          {Boolean(projects?.length) && <div className={styles.cards}>{projectCards}</div>}
+          <p className={styles.bookings}>Looking for a prepaid booking? <Link href="/account#my-bookings">View bookings <UiIcon name="arrow-right" /></Link></p>
+        </div>
+      </main>
+    );
+  }
+  return <Shell mode={mode}><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-bold">Hourly projects</h1><p className="mt-2 text-sm leading-6 text-[#687a70]">Tracked work, a clear limit, and one reviewed final payment. Existing prepaid bookings remain in Bookings.</p></div><button className={secondary} disabled={loading} onClick={() => void load()}>{loading ? "Refreshing…" : "Refresh"}</button></div>{error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}{!projects && loading && <p role="status">Loading projects…</p>}{projects?.length === 0 && <section className={card}><h2 className="text-xl font-bold">No hourly projects yet</h2><p className="mt-3 text-sm">{"Customer requests from your hourly listings will appear here."}</p><Link href="/provider/dashboard/services" className={`${primary} mt-5 inline-flex`}>Manage listings</Link></section>}<div className="space-y-3">{projectCards}</div></Shell>;
 }
 
 export function HourlyProjectDetail({ projectId, mode }: { projectId: string; mode: "customer" | "provider" }) {

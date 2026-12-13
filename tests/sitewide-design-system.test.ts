@@ -35,7 +35,7 @@ test("major public routes share the premium homepage information architecture", 
     assert.match(header, new RegExp(label));
   }
   assert.match(header, /<MobileSiteNav \/>/);
-  assert.match(header, /<AccountNav \/>/);
+  assert.match(header, /<AccountNav projectsActive=\{activePath === "\/account\/projects"\} \/>/);
   assert.match(header, /aria-label="Search services"/);
 
   for (const route of [
