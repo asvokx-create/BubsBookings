@@ -438,7 +438,6 @@ export default function ProviderDashboard({ section = "overview", initialConvers
   const isWorker = provider?.accessRole === "worker";
   const availableWidgets: readonly DashboardWidgetId[] = isWorker ? workerDashboardWidgets : ownerDashboardWidgets;
   const visibleNav = isWorker ? dashboardNav.filter((item) => ["overview", "bookings", "locations", "team", "settings"].includes(item.section)) : dashboardNav;
-  const showBillingStandalone = section === "billing" && Boolean(provider) && !isWorker;
   const ownerOnlySection = isWorker && ["opportunities", "calendar", "messages", "revenue", "services", "marketing", "availability", "reviews", "billing"].includes(section);
 
   return (
@@ -454,15 +453,15 @@ export default function ProviderDashboard({ section = "overview", initialConvers
         <div className="dashboard-container flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm sm:px-8"><span className="font-bold">Company: {provider.businessName}</span><span className="text-[#687a70]">Your role: {provider.teamRole || "Team member"}</span><Link href="/provider/dashboard/team" className="ml-auto font-bold underline decoration-[#c5b940] decoration-2 underline-offset-4">View my team & hours</Link></div>
       </div>}
 
-      <div className={showBillingStandalone ? "dashboard-container px-4 py-6 sm:px-8 sm:py-8" : "dashboard-shell dashboard-container grid gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8"}>
-        {!showBillingStandalone && <aside className="dashboard-sidebar hidden lg:block">
+      <div className="dashboard-shell dashboard-container grid gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8">
+        <aside className="dashboard-sidebar hidden lg:block">
           <nav className="dashboard-sidebar-nav w-full space-y-1 text-sm font-semibold">
             {visibleNav.map((item, index) => <div key={item.section}>{(index === 0 || visibleNav[index - 1]?.group !== item.group) && <p className={`dashboard-nav-group px-4 pb-1 text-[10px] font-extrabold uppercase tracking-[.16em] text-white/45 ${index ? "mt-5 border-t border-white/10 pt-4" : "pt-2"}`}>{item.group}</p>}<Link href={item.href} className={`dashboard-nav-link flex items-center gap-3 rounded-xl px-4 py-3 transition ${section === item.section ? "dashboard-nav-link-active bg-[#eee25a] text-[#183126]" : "text-white/75 hover:bg-white/10 hover:text-white"}`}><span className="dashboard-nav-icon"><ProviderDashboardIcon name={item.section} /></span>{item.label}{item.section === "bookings" && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px]">{activeRequests}</span>}</Link></div>)}
           </nav>
-        </aside>}
+        </aside>
 
-        <div className={`dashboard-content min-w-0 ${showBillingStandalone ? "" : "lg:col-start-2"}`}>
-          {!showBillingStandalone && <nav aria-label="Provider dashboard sections" className="mb-6 lg:hidden"><CustomSelect ariaLabel="Provider dashboard section" value={visibleNav.some((item) => item.section === section) ? section : "overview"} options={visibleNav.map((item) => ({ value: item.section, label: item.label, icon: <ProviderDashboardIcon name={item.section} /> }))} onChange={(nextSection) => { const next = visibleNav.find((item) => item.section === nextSection); if (next) router.push(next.href); }} buttonClassName="min-h-12 rounded-2xl border-[#183126]/15 bg-white px-4 text-sm font-bold shadow-sm" /></nav>}
+        <div className="dashboard-content min-w-0 lg:col-start-2">
+          <nav aria-label="Provider dashboard sections" className="mb-6 lg:hidden"><CustomSelect ariaLabel="Provider dashboard section" value={visibleNav.some((item) => item.section === section) ? section : "overview"} options={visibleNav.map((item) => ({ value: item.section, label: item.label, icon: <ProviderDashboardIcon name={item.section} /> }))} onChange={(nextSection) => { const next = visibleNav.find((item) => item.section === nextSection); if (next) router.push(next.href); }} buttonClassName="min-h-12 rounded-2xl border-[#183126]/15 bg-white px-4 text-sm font-bold shadow-sm" /></nav>
           {section === "settings" && <ProviderSettingsSearch />}
           {!ownerOnlySection && sectionsNeedingPageHeading[section] && <h1 className="sr-only">{sectionsNeedingPageHeading[section]}</h1>}
           {ownerOnlySection && <section className="rounded-[2rem] border border-[#d6ca65] bg-[#fff8cd] p-7"><h1 className="text-2xl font-bold">Owner-only company area</h1><p className="mt-2 text-sm leading-6 text-[#6f6840]">Workers can view assigned bookings and manage their own requested hours. Revenue, billing, listings, company messages, and business settings stay private to the company owner.</p><Link href="/provider/dashboard/team" className="mt-5 inline-flex rounded-full bg-[#183126] px-5 py-3 text-sm font-bold text-white">Open my worker area</Link></section>}
@@ -472,7 +471,7 @@ export default function ProviderDashboard({ section = "overview", initialConvers
 
           {providerLoaded && !provider && <div className="mb-6 rounded-2xl border border-[#d6ca65] bg-[#fff8cd] p-5 text-sm"><p className="font-bold">Create your provider profile to use this dashboard.</p><p className="mt-1 text-[#6f6840]">Add your business, first service, and availability to start getting discovered.</p><Link href="/providers/join" className="mt-4 inline-flex rounded-full bg-[#183126] px-4 py-2 font-bold text-white">Start provider setup</Link></div>}
 
-          {!showBillingStandalone && provider && !isWorker && <ProviderActivationChecklist activation={provider.activation} />}
+          {section !== "billing" && provider && !isWorker && <ProviderActivationChecklist activation={provider.activation} />}
 
           {section === "overview" && <AccountLocationReminder />}
 

@@ -4,13 +4,13 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("eligible providers get a focused billing destination with dashboard navigation back", () => {
+test("billing keeps desktop and mobile dashboard navigation without changing access gates", () => {
   const dashboard = read("components/provider-dashboard.tsx");
   const panel = read("components/billing-panel.tsx");
-  assert.match(dashboard, /showBillingStandalone = section === "billing" && Boolean\(provider\) && !isWorker/);
-  assert.match(dashboard, /!showBillingStandalone && <aside/);
-  assert.match(dashboard, /!showBillingStandalone && <nav aria-label="Provider dashboard sections"/);
-  assert.match(dashboard, /!showBillingStandalone && provider && !isWorker && <ProviderActivationChecklist/);
+  assert.doesNotMatch(dashboard, /showBillingStandalone/);
+  assert.match(dashboard, /<div className="dashboard-shell dashboard-container[^"]*">\s*<aside className="dashboard-sidebar hidden lg:block">/);
+  assert.match(dashboard, /<div className="dashboard-content min-w-0 lg:col-start-2">\s*<nav aria-label="Provider dashboard sections" className="mb-6 lg:hidden">/);
+  assert.match(dashboard, /section !== "billing" && provider && !isWorker && <ProviderActivationChecklist/);
   assert.match(dashboard, /section === "billing" && !isWorker && \(provider \? <BillingPanel plan=\{provider\.plan\}/);
   assert.match(dashboard, /Owner-only company area/);
   assert.match(panel, /<Link href="\/provider\/dashboard" className="provider-billing-back"/);
