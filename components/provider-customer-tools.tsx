@@ -107,9 +107,9 @@ export default function ProviderCustomerTools() {
     {selectedId && typeof document !== "undefined" && createPortal(
       <div className="fixed inset-0 z-[100] flex justify-end bg-[#10251c]/55">
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Client profile" tabIndex={-1} className="h-full w-full max-w-3xl overflow-y-auto overscroll-contain bg-[var(--bb-canvas)] px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-8">
-          <div className="flex items-start justify-between gap-4">
-            <div><p className="text-xs font-bold uppercase tracking-[.14em] text-[#718078]">Client profile</p>{detail && <><h2 className="mt-2 text-3xl font-bold">{detail.client.display_name}</h2><p className="mt-1 break-all text-sm text-[#687970]">{detail.client.email}</p></>}</div>
-            <button type="button" onClick={closeClient} data-modal-autofocus aria-label="Close client profile" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border bg-white text-xl">×</button>
+          <div className="flex items-start gap-4 p-4">
+            <div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-[.14em] text-[#718078]">Client profile</p>{detail && <><h2 className="mt-2 text-3xl font-bold [overflow-wrap:anywhere]">{detail.client.display_name}</h2><p className="mt-1 break-all text-sm text-[#687970]">{detail.client.email}</p></>}</div>
+            <button type="button" onClick={closeClient} data-modal-autofocus aria-label="Close client profile" className="grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full border bg-white text-xl">×</button>
           </div>
           {detailLoading && <p className="mt-6" role="status">Loading client…</p>}
           {detailError && <div className="mt-6 rounded-xl border p-4"><p role="alert">{detailError}</p>{!detail && <button type="button" onClick={() => void openClient(selectedId)} className="mt-3 min-h-11 rounded-full border px-4 font-bold">Try again</button>}</div>}
