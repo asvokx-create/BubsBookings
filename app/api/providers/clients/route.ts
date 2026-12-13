@@ -11,21 +11,28 @@ export async function GET(request:Request){
   const access=await getMarketingAccess("view");if(!access)return NextResponse.json({error:"Client access is not available for this account."},{status:403});
   const url=new URL(request.url);const customerId=url.searchParams.get("customerId");
   if(customerId){
-    if(!await eligible(access.providerId,customerId))return NextResponse.json({error:"Client not found."},{status:404});
-    const [client,bookings,quotes,notes,reviews,events,tags,allTags]=await Promise.all([
-      listProviderClients(access.providerId,{customerId},1,0).then(r=>r.rows[0]),
-      database.query(`SELECT b.id::text,b.status,b.starts_at,b.created_at,b.price_cents,b.refunded_amount_cents,
-        b.pricing_type_snapshot,b.hourly_rate_cents_snapshot,b.billable_duration_minutes,b.base_price_cents,
-        b.package_snapshot,b.add_on_snapshot,b.coupon_code_snapshot,b.recurring_series_id::text,s.title service,s.category
-        FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.provider_id::text=$1 AND b.customer_id=$2 ORDER BY b.created_at DESC LIMIT 100`,[access.providerId,customerId]),
-      database.query(`SELECT q.id::text,q.status,q.total_cents,q.created_at,r.title FROM quotes q JOIN job_requests r ON r.id=q.request_id WHERE q.provider_id::text=$1 AND r.customer_id=$2 ORDER BY q.created_at DESC LIMIT 50`,[access.providerId,customerId]),
-      database.query(`SELECT n.id::text,n.body,n.created_at,u.name author FROM provider_client_notes n LEFT JOIN "user" u ON u.id=n.author_user_id WHERE n.provider_id::text=$1 AND n.customer_id=$2 ORDER BY n.created_at DESC`,[access.providerId,customerId]),
-      database.query(`SELECT r.id::text,r.rating,r.body,r.created_at,s.title service FROM reviews r JOIN bookings b ON b.id=r.booking_id JOIN services s ON s.id=b.service_id WHERE b.provider_id::text=$1 AND b.customer_id=$2 ORDER BY r.created_at DESC`,[access.providerId,customerId]),
-      database.query(`SELECT c.name campaign,e.event_type,e.created_at FROM marketing_email_events e JOIN marketing_campaign_recipients r ON r.id=e.recipient_id JOIN marketing_campaigns c ON c.id=r.campaign_id WHERE e.provider_id::text=$1 AND r.customer_id=$2 ORDER BY e.created_at DESC LIMIT 100`,[access.providerId,customerId]),
-      database.query(`SELECT t.id::text,t.name,t.color FROM provider_client_tag_assignments a JOIN provider_client_tags t ON t.id=a.tag_id WHERE a.provider_id::text=$1 AND a.customer_id=$2 ORDER BY t.name`,[access.providerId,customerId]),
-      database.query(`SELECT id::text,name,color FROM provider_client_tags WHERE provider_id::text=$1 ORDER BY name`,[access.providerId])
-    ]);
-    return NextResponse.json({client,bookings:bookings.rows,quotes:quotes.rows,notes:notes.rows,reviews:reviews.rows,events:events.rows,tags:tags.rows,allTags:allTags.rows});
+    try {
+      // Use the same provider-scoped relationship as the list before loading detail.
+      const client=(await listProviderClients(access.providerId,{customerId},1,0)).rows[0];
+      if(!client)return NextResponse.json({error:"Client not found."},{status:404});
+      const [bookings,quotes,notes,reviews,events,tags,allTags]=await Promise.all([
+        database.query(`SELECT b.id::text,b.status,b.starts_at,b.created_at,b.price_cents,b.refunded_amount_cents,
+          b.pricing_type_snapshot,b.hourly_rate_cents_snapshot,b.billable_duration_minutes,b.base_price_cents,
+          b.package_snapshot,b.add_on_snapshot,b.coupon_code_snapshot,b.recurring_series_id::text,s.title service,s.category
+          FROM bookings b JOIN services s ON s.id=b.service_id WHERE b.provider_id::text=$1 AND b.customer_id=$2 AND b.provider_deleted_at IS NULL AND b.status IN('requested','confirmed','completed','cancelled') ORDER BY b.created_at DESC LIMIT 100`,[access.providerId,customerId]),
+        database.query(`SELECT q.id::text,q.status,q.total_cents,q.created_at,r.title FROM quotes q JOIN job_requests r ON r.id=q.job_request_id WHERE q.provider_id::text=$1 AND q.customer_id=$2 AND r.customer_id=$2 ORDER BY q.created_at DESC LIMIT 50`,[access.providerId,customerId]),
+        database.query(`SELECT n.id::text,n.body,n.created_at,u.name author FROM provider_client_notes n LEFT JOIN "user" u ON u.id=n.author_user_id WHERE n.provider_id::text=$1 AND n.customer_id=$2 ORDER BY n.created_at DESC`,[access.providerId,customerId]),
+        database.query(`SELECT r.id::text,r.rating,r.body,r.created_at,s.title service FROM reviews r JOIN bookings b ON b.id=r.booking_id JOIN services s ON s.id=b.service_id WHERE b.provider_id::text=$1 AND b.customer_id=$2 ORDER BY r.created_at DESC`,[access.providerId,customerId]),
+        database.query(`SELECT c.name campaign,e.event_type,e.created_at FROM marketing_email_events e JOIN marketing_campaign_recipients r ON r.id=e.recipient_id JOIN marketing_campaigns c ON c.id=r.campaign_id WHERE e.provider_id::text=$1 AND r.customer_id=$2 ORDER BY e.created_at DESC LIMIT 100`,[access.providerId,customerId]),
+        database.query(`SELECT t.id::text,t.name,t.color FROM provider_client_tag_assignments a JOIN provider_client_tags t ON t.id=a.tag_id WHERE a.provider_id::text=$1 AND a.customer_id=$2 ORDER BY t.name`,[access.providerId,customerId]),
+        database.query(`SELECT id::text,name,color FROM provider_client_tags WHERE provider_id::text=$1 ORDER BY name`,[access.providerId])
+      ]);
+      return NextResponse.json({client,bookings:bookings.rows,quotes:quotes.rows,notes:notes.rows,reviews:reviews.rows,events:events.rows,tags:tags.rows,allTags:allTags.rows}, { headers: { "Cache-Control": "private, no-store" } });
+    } catch (error) {
+      // Log only the database code, never customer details or SQL parameters.
+      console.error("Provider client profile query failed", (error as {code?:string})?.code ?? "unknown");
+      return NextResponse.json({error:"That client record could not be loaded."},{status:500});
+    }
   }
   const page=Math.max(1,Number(url.searchParams.get("page")||1));const result=await listProviderClients(access.providerId,filters(url),50,(page-1)*50);
   const [tags,services]=await Promise.all([database.query(`SELECT id::text,name,color FROM provider_client_tags WHERE provider_id::text=$1 ORDER BY name`,[access.providerId]),database.query(`SELECT id::text,title,category FROM services WHERE provider_id::text=$1 AND is_active=true ORDER BY title`,[access.providerId])]);
