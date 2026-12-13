@@ -344,3 +344,243 @@ html[data-theme="dark"] .premium-home .premium-featured .marketplace-cover-fallb
   text-align: center;
 }
 html[data-theme="dark"] .marketplace-cover-fallback .marketplace-cover-symbol { color: #dbede1; }
+
+/* Marketplace results only: the saved-services and provider cards retain their own layout. */
+.premium-listing-grid.marketplace-listing-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.marketplace-listing-grid .marketplace-listing-card {
+  --listing-paper: #fffefa;
+  --listing-ink: #172820;
+  --listing-secondary: #4f5d54;
+  --listing-accent: #315647;
+  --listing-border: #dcdfd5;
+  --listing-divider: #e6e7de;
+  --listing-badge: #edf2e7;
+  --listing-cover: #e6ece3;
+  --listing-cover-garden: #e1ead7;
+  --listing-focus: #315647;
+  --listing-saved: #ac3835;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  padding: .5rem;
+  border: 1px solid var(--listing-border);
+  border-radius: 1.15rem;
+  background: var(--listing-paper);
+  color: var(--listing-ink);
+  box-shadow: 0 .16rem .2rem #25382a0b;
+}
+
+html[data-theme="dark"] .marketplace-listing-grid .marketplace-listing-card {
+  --listing-paper: #1b231f;
+  --listing-ink: #eff4ee;
+  --listing-secondary: #bccbbf;
+  --listing-accent: #b7d8c3;
+  --listing-border: #3b4940;
+  --listing-divider: #3b4940;
+  --listing-badge: #2c3d33;
+  --listing-cover: #26342d;
+  --listing-cover-garden: #293929;
+  --listing-focus: #a9dec0;
+  --listing-saved: #ffa3a0;
+  background: var(--listing-paper);
+  border-color: var(--listing-border);
+}
+
+.marketplace-listing-grid .marketplace-listing-card .premium-service-image {
+  min-width: 0;
+  border-radius: .8rem;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-image > div {
+  aspect-ratio: 2.12 / 1;
+  height: auto;
+  border-radius: inherit;
+}
+.marketplace-listing-grid .marketplace-listing-card .marketplace-cover-fallback,
+html[data-theme="dark"] .marketplace-listing-grid .marketplace-listing-card .marketplace-cover-fallback {
+  isolation: isolate;
+  background: var(--listing-cover);
+}
+.marketplace-listing-grid .marketplace-listing-card [data-cover-category="garden"],
+html[data-theme="dark"] .marketplace-listing-grid .marketplace-listing-card [data-cover-category="garden"] {
+  background: var(--listing-cover-garden);
+}
+.marketplace-listing-grid .marketplace-listing-card .marketplace-cover-fallback::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/listing-card-contours.svg") center / cover no-repeat;
+  pointer-events: none;
+}
+.marketplace-listing-grid .marketplace-listing-card .marketplace-cover-symbol { max-width: none; }
+.marketplace-listing-grid .marketplace-listing-card .marketplace-cover-symbol > span {
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 1.15rem;
+  border: 1px solid #ffffffae;
+}
+.marketplace-listing-grid .marketplace-listing-card .marketplace-cover-symbol svg { width: 2.5rem; height: 2.5rem; }
+
+.marketplace-listing-grid .marketplace-listing-card .premium-service-content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: .42rem;
+  min-width: 0;
+  padding: .55rem .65rem .55rem;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-heading {
+  min-height: 2.5rem;
+  margin: 0;
+  padding-inline-end: 3.15rem;
+}
+.marketplace-card-labels { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: .22rem .48rem; }
+.marketplace-listing-grid .marketplace-listing-card .premium-service-category {
+  margin: 0;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  color: var(--listing-accent);
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.marketplace-card-delivery {
+  border-radius: .38rem;
+  padding: .16rem .42rem;
+  background: var(--listing-badge);
+  color: var(--listing-secondary);
+  font-size: .7rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.marketplace-listing-grid .marketplace-listing-card .premium-service-heading > .premium-service-favorite {
+  position: absolute !important;
+  inset-block-start: .5rem;
+  inset-inline-end: .55rem;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--listing-border) !important;
+  background: var(--listing-paper) !important;
+  color: var(--listing-accent) !important;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-heading > .premium-service-favorite[aria-pressed="true"] { color: var(--listing-saved) !important; }
+.marketplace-listing-grid .marketplace-listing-card .premium-service-heading > .premium-service-favorite:not(:disabled):hover { box-shadow: 0 0 0 1px var(--listing-focus) !important; }
+.marketplace-listing-grid .marketplace-listing-card .premium-service-heading > .premium-service-favorite:focus-visible,
+.marketplace-listing-grid .marketplace-listing-card a:focus-visible {
+  outline: 2px solid var(--listing-focus) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-favorite > svg { width: 1.25rem; height: 1.25rem; }
+
+.marketplace-listing-grid .marketplace-listing-card .premium-service-content > a { align-self: flex-start; max-width: 100%; }
+.marketplace-listing-grid .marketplace-listing-card .premium-service-content h3 {
+  display: block;
+  min-height: 0;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  color: var(--listing-ink);
+  font-size: clamp(1.06rem, 1.55vw, 1.40rem);
+  font-weight: 400;
+  letter-spacing: -.024em;
+  line-height: 1.22;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-content > a:hover h3 { text-decoration: underline; text-underline-offset: .12em; }
+.marketplace-listing-grid .marketplace-listing-card .premium-provider-row {
+  align-items: center;
+  margin: 0 0 .35rem;
+  gap: .4rem;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-provider-avatar {
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+  border: 0;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-provider-row a,
+.marketplace-listing-grid .marketplace-listing-card .premium-provider-row > div > p:first-child {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--listing-secondary);
+  font-size: .83rem;
+  line-height: 1.35;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-rating,
+.marketplace-listing-grid .marketplace-listing-card .premium-service-rating small { color: var(--listing-secondary); }
+
+.marketplace-listing-grid .marketplace-listing-card .premium-service-meta {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .18rem .45rem;
+  margin: auto 0 0;
+  padding: .52rem 0 0;
+  border-color: var(--listing-divider);
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-price {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .08rem .25rem;
+  text-align: start;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-price strong {
+  font-size: 1.16rem;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  color: var(--listing-ink);
+  overflow-wrap: anywhere;
+}
+.marketplace-listing-grid .marketplace-listing-card .premium-service-price[data-pricing-type="QUOTE_ONLY"] strong { font-size: .96rem; }
+.marketplace-listing-grid .marketplace-listing-card .premium-service-price span,
+.marketplace-listing-grid .marketplace-listing-card .premium-service-location {
+  color: var(--listing-secondary);
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023px) {
+  .premium-listing-grid.marketplace-listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .premium-listing-grid.marketplace-listing-grid { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+  .marketplace-listing-grid .marketplace-listing-card {
+    display: grid;
+    grid-template-columns: clamp(3.7rem, 19vw, 5.35rem) minmax(0, 1fr);
+    gap: .65rem;
+    border-radius: .95rem;
+  }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-image { border-radius: .64rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-image > div { height: 100%; min-height: 6.85rem; aspect-ratio: auto; }
+  .marketplace-listing-grid .marketplace-listing-card .marketplace-cover-symbol > span { width: 2.65rem; height: 2.65rem; border-radius: .82rem; }
+  .marketplace-listing-grid .marketplace-listing-card .marketplace-cover-symbol svg { width: 1.82rem; height: 1.82rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-content { padding: .12rem .12rem .2rem 0; gap: .28rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-heading { min-height: 1.44rem; padding-inline-end: 48px; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-category { font-size: .62rem; letter-spacing: .045em; }
+  .marketplace-card-delivery { font-size: .64rem; padding: .11rem .26rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-heading > .premium-service-favorite { inset-block-start: .03rem; inset-inline-end: .05rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-content > a { max-width: calc(100% - 48px); }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-content h3 { font-size: 1.10rem; line-height: 1.17; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-provider-row { margin: .15rem 0 .28rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-provider-avatar { width: 1.2rem !important; height: 1.2rem !important; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-provider-row a,
+  .marketplace-listing-grid .marketplace-listing-card .premium-provider-row > div > p:first-child { font-size: .74rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-meta { padding-block-start: .4rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-price strong { font-size: 1.02rem; }
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-price span,
+  .marketplace-listing-grid .marketplace-listing-card .premium-service-location { font-size: .69rem; }
+}

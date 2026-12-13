@@ -51,12 +51,14 @@ export default function ServiceListingCard({
   returnPath,
   locationLabel,
   showCategoryCover = false,
+  marketplaceLayout = false,
   favoriteOnChange,
 }: {
   service: CompactService;
   returnPath?: string;
   locationLabel?: string;
   showCategoryCover?: boolean;
+  marketplaceLayout?: boolean;
   favoriteOnChange?: (saved: boolean) => void;
 }) {
   const imageUrl = service.imageUrls?.[0] || service.imageUrl || "";
@@ -74,16 +76,21 @@ export default function ServiceListingCard({
       : "starting";
 
   return (
-    <article className="premium-service-card compact-service-card" data-listing-return-card={returnPath ? service.slug : undefined}>
+    <article className={`premium-service-card compact-service-card${marketplaceLayout ? " marketplace-listing-card" : ""}`} data-listing-return-card={returnPath ? service.slug : undefined}>
       <ListingResultLink href={href} listing={returnPath ? service.slug : undefined} kind="image" className="premium-service-image" aria-label={`View ${service.title}`}>
-        <div role={imageUrl || categoryCover ? undefined : "img"} aria-label={imageUrl || categoryCover ? undefined : `${service.title} cover`} className={imageUrl ? "" : categoryCover ? "marketplace-cover-fallback" : `bg-gradient-to-br ${visual.background}`}>
-          {imageUrl ? <Image src={imageUrl} alt={`${service.title} cover`} fill loading="lazy" unoptimized sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 899px) 50vw, (max-width: 1199px) 33vw, 25vw" className="object-cover" /> : categoryCover ? <div className="marketplace-cover-symbol" aria-hidden="true"><ServiceCategoryIcon category={service.category} compact /><span>{service.category}</span></div> : <ServiceCategoryIcon category={service.category} />}
-          <span className="premium-listing-delivery">{delivery}</span>
+        <div role={imageUrl || categoryCover ? undefined : "img"} aria-label={imageUrl || categoryCover ? undefined : `${service.title} cover`} className={imageUrl ? "" : categoryCover ? "marketplace-cover-fallback" : `bg-gradient-to-br ${visual.background}`} data-cover-category={categoryCover && marketplaceLayout ? visual.icon : undefined}>
+          {imageUrl ? <Image src={imageUrl} alt={`${service.title} cover`} fill loading="lazy" unoptimized sizes={marketplaceLayout ? "(max-width: 767px) 86px, (max-width: 1023px) 50vw, 33vw" : "(max-width: 639px) calc(100vw - 32px), (max-width: 899px) 50vw, (max-width: 1199px) 33vw, 25vw"} className="object-cover" /> : categoryCover ? <div className="marketplace-cover-symbol" aria-hidden="true"><ServiceCategoryIcon category={service.category} compact />{!marketplaceLayout && <span>{service.category}</span>}</div> : <ServiceCategoryIcon category={service.category} />}
+          {!marketplaceLayout && <span className="premium-listing-delivery">{delivery}</span>}
         </div>
       </ListingResultLink>
       <div className="premium-service-content">
         <div className="premium-service-heading">
-          <p className="premium-service-category">{service.category}</p>
+          {marketplaceLayout ? (
+            <div className="marketplace-card-labels">
+              <p className="premium-service-category">{service.category}</p>
+              <span className="marketplace-card-delivery">{delivery}</span>
+            </div>
+          ) : <p className="premium-service-category">{service.category}</p>}
           <FavoriteButton serviceId={service.id} serviceTitle={service.title} onChange={favoriteOnChange} className="premium-service-favorite" />
         </div>
         <ListingResultLink href={href} listing={returnPath ? service.slug : undefined} kind="title"><h3>{service.title}</h3></ListingResultLink>
@@ -97,8 +104,21 @@ export default function ServiceListingCard({
           </div>
         </div>
         <div className="premium-service-meta">
-          <p className="premium-service-location"><UiIcon name={service.deliveryType === "REMOTE" ? "globe" : "map-pin"} />{location}</p>
-          <div className="premium-service-price"><strong>{formatServicePrice(service)}</strong><span>{priceNote}</span></div>
+          {marketplaceLayout ? (
+            <>
+              <div className="premium-service-price" data-pricing-type={service.pricingType}>
+                {service.pricingType === "FIXED" && <span>From</span>}
+                <strong>{formatServicePrice(service)}</strong>
+                {service.pricingType !== "FIXED" && <span>{priceNote}</span>}
+              </div>
+              {location && <p className="premium-service-location"><UiIcon name={service.deliveryType === "REMOTE" ? "globe" : "map-pin"} />{location}</p>}
+            </>
+          ) : (
+            <>
+              <p className="premium-service-location"><UiIcon name={service.deliveryType === "REMOTE" ? "globe" : "map-pin"} />{location}</p>
+              <div className="premium-service-price"><strong>{formatServicePrice(service)}</strong><span>{priceNote}</span></div>
+            </>
+          )}
         </div>
       </div>
     </article>

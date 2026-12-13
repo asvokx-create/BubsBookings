@@ -193,7 +193,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
         {hasSearchFilters && <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold"><span className="text-[#58675e]">Active filters</span>{query && <span className="rounded-full bg-[#edf3e7] px-3 py-2">{query}</span>}{selectedCategory !== "All services" && <Link href={marketplaceHref({ category: "All services" })} className="rounded-full bg-[#fff5b8] px-3 py-2">{selectedCategory} ×</Link>}{initialDelivery !== "ALL" && <Link href={marketplaceHref({ delivery: "ALL" })} className="rounded-full bg-[#fff5b8] px-3 py-2">{deliveryLabel(initialDelivery)} ×</Link>}{maxPrice && <Link href={marketplaceHref({ maxPrice: undefined })} className="rounded-full bg-[#fff5b8] px-3 py-2">Up to ${maxPrice} ×</Link>}{maxDuration && <Link href={marketplaceHref({ maxDuration: undefined })} className="rounded-full bg-[#fff5b8] px-3 py-2">Est. up to {maxDuration >= 240 ? maxDuration === 480 ? "full day" : "half day" : `${maxDuration / 60} hr`} ×</Link>}</div>}
         {servicesWithinRange.length > 0 ? (
-          <div className="premium-listing-grid">{servicesWithinRange.map((service) => <ServiceListingCard key={service.id} service={service} returnPath={currentResultsPath} showCategoryCover />)}</div>
+          <div className="premium-listing-grid marketplace-listing-grid">{servicesWithinRange.map((service) => <ServiceListingCard key={service.id} service={service} returnPath={currentResultsPath} showCategoryCover marketplaceLayout />)}</div>
         ) : (
           <div className="premium-empty-state">
             <ServiceCategoryIcon category="Home repair" />

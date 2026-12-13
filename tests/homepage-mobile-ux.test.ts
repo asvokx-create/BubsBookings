@@ -79,7 +79,7 @@ test("mobile category and listing layouts cannot force horizontal overflow", () 
 test("homepage listing photos reserve their layout and lazy-load below the fold", () => {
   const card = read("components", "service-listing-card.tsx");
   assert.match(card, /<Image src=\{imageUrl\}/);
-  assert.match(card, /fill loading="lazy" unoptimized sizes="\(max-width: 639px\) calc\(100vw - 32px\)/);
+  assert.match(card, /fill loading="lazy" unoptimized sizes=\{marketplaceLayout \? "\(max-width: 767px\) 86px[^"]*" : "\(max-width: 639px\) calc\(100vw - 32px\)/);
   assert.match(card, /className="object-cover"/);
 });
 
