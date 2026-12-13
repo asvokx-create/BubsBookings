@@ -20,24 +20,18 @@ test("premium homepage retains live marketplace search and eligible listing data
   assert.doesNotMatch(home, /1,500\+|10,000\+|50\+|testimonial|guaranteed customers|guaranteed bookings/i);
 });
 
-test("premium hero uses decorative CSS artwork and one discoverable search surface", () => {
+test("premium hero uses decorative CSS contours and one discoverable search surface", () => {
   const home = read("app", "page.tsx");
   const search = read("components", "home-service-search.tsx");
-  const css = read("app", "globals.css");
   const preview = read("app", "home-marketplace-preview.css");
-  assert.doesNotMatch(home, /home-premium-hero\.webp/);
-  assert.match(home, /className="marketplace-hero-art" aria-hidden="true"/);
-  assert.match(preview, /\.marketplace-hero-art \{ display: none; \}/);
-  assert.match(preview, /\.marketplace-hero \.premium-search-dock \{\s*position: relative;/);
+  assert.doesNotMatch(home, /home-premium-hero\.webp|marketplace-hero-art/);
+  assert.match(preview, /\.home-v2-hero-body::before \{[^}]*background: url\("\/home-marketplace-contours\.svg"\)[^}]*pointer-events: none;/);
+  assert.match(preview, /\.premium-search-dock \{\s*position: relative;/);
   assert.equal((home.match(/<HomeServiceSearch/g) ?? []).length, 1);
-  assert.match(home, /Find local and <span>online services\.<\/span>/);
-  assert.doesNotMatch(home, /Local and remote service marketplace/i);
-  assert.match(search, /xl:min-w-\[360px\]/);
-  assert.match(search, /px-4 sm:px-5[^"]*xl:px-6/);
-  assert.match(search, /home-search-icon mr-2[^"]*xl:mr-3/);
-  assert.match(search, /home-search-submit[^"]*px-5/);
-  assert.match(css, /\.premium-search-dock \.home-search-input input \{ font-size: \.9rem; \}/);
-  assert.match(css, /\.premium-search-dock \.home-search-submit \{[\s\S]*?min-width: 8\.25rem;/);
+  assert.match(home, /<h1 id="premium-home-heading">Find the right help\.<\/h1>/);
+  assert.match(home, /Browse by category/);
+  assert.match(search, /<form ref=\{formRef\} action="\/#nearby-listings"/);
+  assert.match(search, /<button type="submit"[^>]*>[\s\S]*?Search services/);
 });
 
 test("homepage categories use supported searchable values and preserve location", () => {

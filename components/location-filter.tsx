@@ -2,7 +2,7 @@
 
 import UiIcon from "@/components/ui-icon";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import RadiusSelector from "@/components/radius-selector";
 import { isValidSearchRadius, MAX_SEARCH_RADIUS_MILES } from "@/lib/search-radius";
@@ -14,6 +14,7 @@ type LocationFilterProps = {
   autoSubmitRadius?: boolean;
   autoSubmitLocation?: boolean;
   requestLocationOnFirstVisit?: boolean;
+  beforeRadius?: ReactNode;
 };
 
 const STORAGE_KEY = "bookme-service-area";
@@ -35,7 +36,7 @@ function getPhonePickerSnapshot() {
 const serverPhonePickerSnapshot = () => false;
 type CityChoice = { city: string; state: string; label: string; distance?: number };
 
-export default function LocationFilter({ initialLocation = "", initialRadius = 25, restoreRemembered = false, autoSubmitRadius = false, autoSubmitLocation = false, requestLocationOnFirstVisit = false }: LocationFilterProps) {
+export default function LocationFilter({ initialLocation = "", initialRadius = 25, restoreRemembered = false, autoSubmitRadius = false, autoSubmitLocation = false, requestLocationOnFirstVisit = false, beforeRadius }: LocationFilterProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -307,6 +308,7 @@ export default function LocationFilter({ initialLocation = "", initialRadius = 2
           {pickerContents}
         </div>}
       </details>
+      {beforeRadius}
       <div className="location-filter-radius flex min-h-12 items-center gap-2 rounded-full border border-[#183126]/10 px-4 text-sm"><span className="whitespace-nowrap text-xs font-bold text-[#6e7f76]">Within</span><RadiusSelector name="radius" value={radius} onChange={changeRadius} compact max={MAX_SEARCH_RADIUS_MILES} /></div>
     </div>
   );
