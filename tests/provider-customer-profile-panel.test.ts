@@ -87,6 +87,9 @@ test("desktop and phone open the matching past customer in a persistent panel",a
     await flush();
     assert.ok(match(f.dialog(),n=>n.type==="h2"&&n.props.children==="Past Customer A"));
     assert.ok(match(f.dialog(),n=>n.props.children==="buyer-a@example.test"));
+    assert.deepEqual(f.dialog()?.props.style, { backdropFilter: "none", WebkitBackdropFilter: "none" });
+    assert.ok(match(f.dialog(),n=>n.type==="div"&&n.props.className==="contents"&&Boolean(n.props.ref)),
+      "the tag portal retains its own host inside the dialog");
     const header = match(f.dialog(), n => n.type === "div" && Array.isArray(n.props.children) &&
       n.props.children.some(child => (child as Tree)?.props?.["aria-label"] === "Close client profile"));
     assert.ok(header, "profile header contains the close button");

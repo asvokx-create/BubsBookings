@@ -51,6 +51,7 @@ type CustomSelectProps = {
   buttonClassName?: string;
   menuClassName?: string;
   getPortalContainer?: () => HTMLElement | null;
+  fitMenuToViewport?: boolean;
   renderValue?: (option: CustomSelectOption) => ReactNode;
 };
 
@@ -107,6 +108,7 @@ export default function CustomSelect({
   buttonClassName = "",
   menuClassName = "",
   getPortalContainer,
+  fitMenuToViewport = false,
   renderValue,
 }: CustomSelectProps) {
   const childOptions = useMemo(() => optionsFromChildren(children), [children]);
@@ -304,6 +306,7 @@ export default function CustomSelect({
     minWidth: position.minWidth,
     maxWidth: position.maxWidth,
     transform: position.above ? "translateY(-100%)" : undefined,
+    ...(fitMenuToViewport && { display: "flex", flexDirection: "column", maxHeight: position.maxHeight }),
   };
 
   const menu = open ? createPortal(
