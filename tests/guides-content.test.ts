@@ -66,7 +66,7 @@ test("tracked hourly customer guide is discoverable and matches the actual reque
   assert.equal(new Set(GUIDES.map((item) => item.slug)).size, GUIDES.length);
   assert.equal(GUIDES.filter((item) => item.category !== "Provider growth" && item.category !== "Partner program").length, 10);
   assert.equal(GUIDES.filter((item) => item.category === "Provider growth").length, 11);
-  assert.equal(GUIDES.filter((item) => item.category === "Partner program").length, 1);
+  assert.equal(GUIDES.filter((item) => item.category === "Partner program").length, 3);
   const copy = guide.sections.flatMap((section) => section.paragraphs).join(" ");
   assert.match(copy, /optional and nonbinding/);
   assert.match(copy, /Maximum approved work time fields/);
@@ -156,4 +156,24 @@ test("the plan guide explains the price example, seat costs, and where to compar
   assert.match(copy, /Starter costs \$30\.00 in booking fees/);
   assert.match(copy, /Pro costs \$27\.99 including its \$9\.99 monthly subscription/);
   assert.match(copy, /excludes Stripe processing, extra team seats, and the separate customer service fee/);
+});
+
+test("new partner guides are discoverable and give practical, disclosed next steps", () => {
+  const first = getGuide("get-your-first-bubsbookings-provider-referral");
+  const share = getGuide("share-your-bubsbookings-partner-link-without-spam");
+  assert.ok(first && share);
+  assert.equal(first.category, "Partner program");
+  assert.equal(share.category, "Partner program");
+  assert.equal(first.ctaHref, "/affiliate");
+  assert.equal(share.ctaHref, "/partner-agreement");
+  const referral = first.sections.flatMap((section) => section.paragraphs).join(" ");
+  const sharing = share.sections.flatMap((section) => section.paragraphs).join(" ");
+  assert.match(referral, /partner status is active/);
+  assert.match(referral, /may earn a commission[\s\S]*?\[your referral link\]/);
+  assert.match(referral, /click or signup isn't a payable referral/);
+  assert.match(sharing, /community allows referral links/);
+  assert.match(sharing, /before the link/);
+  assert.match(sharing, /in the video, not just the caption/);
+  assert.match(sharing, /mass unsolicited DMs/);
+  assert.match(sharing, /sender information and opt-outs/);
 });
