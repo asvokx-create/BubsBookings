@@ -37,11 +37,19 @@ export default async function ProviderJoinPage({ searchParams }: PageProps<"/pro
   const { plan: requestedPlan, returnPath, preserved } = buildProviderJoinDestination(params);
   const planName = requestedPlan === "pro" ? "Pro" : requestedPlan === "starter" ? "Starter" : "";
   const session = isAuthConfigured() ? await auth.api.getSession({ headers: await headers() }) : null;
+  if (session || !isAuthConfigured()) {
+    return (
+      <main className="min-h-screen">
+        <PublicSiteHeader activePath="/providers/join" />
+        <OnboardingForm plan={requestedPlan === "pro" ? "pro" : "starter"} returnPath={returnPath} showSelectedPlan={Boolean(requestedPlan)} />
+      </main>
+    );
+  }
   const signupHref = buildProviderAuthHref("/signup", returnPath, preserved);
   const loginHref = buildProviderAuthHref("/login", returnPath, preserved);
   return (
     <main className="min-h-screen bg-[#f8f7f3] text-[#183126]">
-      <PublicSiteHeader />
+      <PublicSiteHeader activePath="/providers/join" />
 
       <section className="mx-auto grid max-w-6xl gap-12 px-6 py-12 lg:grid-cols-[.8fr_1.2fr] lg:py-20">
         <div className="lg:pt-10">
@@ -55,7 +63,7 @@ export default async function ProviderJoinPage({ searchParams }: PageProps<"/pro
             {["Create a shareable company page with booking links and QR codes", "Import and manage existing customer records", "Schedule work, message customers, and send quotes for free", "Track bookings, payments, and customer follow-up in one place", "Keep control of your pricing, availability, and service area", "Build trust with reviews from completed bookings"].map((benefit) => <div key={benefit} className="flex items-center gap-3 text-sm font-semibold"><UiIcon name="check" className="h-4 w-4 shrink-0 text-[#37724c]" />{benefit}</div>)}
           </div>
         </div>
-        {session || !isAuthConfigured() ? <OnboardingForm plan={requestedPlan === "pro" ? "pro" : "starter"} returnPath={returnPath} /> : <aside id="provider-start" className="self-start scroll-mt-6 rounded-xl border border-[#183126]/10 bg-white p-7 sm:p-9">
+        <aside id="provider-start" className="self-start scroll-mt-6 rounded-xl border border-[#183126]/10 bg-white p-7 sm:p-9">
           <p className="text-xs font-bold uppercase tracking-[.15em] text-[#687970]">Start your provider profile</p>
           <h2 className="mt-3 text-3xl font-bold tracking-[-.04em]">Create an account, then publish your first service.</h2>
           <p className="mt-4 text-sm leading-7 text-[#617169]">Choose Starter at $0 per month with a 10% BubsBookings platform fee capped at $200 per booking, or Pro at $9.99 per month after any eligible trial with a 6% BubsBookings platform fee capped at $100 per booking. Inquiries, messages, and quotes are free on both plans. Stripe processing costs are separate and are deducted from provider earnings based on the applicable transaction.</p>
@@ -63,7 +71,7 @@ export default async function ProviderJoinPage({ searchParams }: PageProps<"/pro
           <ol className="mt-6 space-y-4 text-sm"><li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#183126] text-xs font-bold text-white">1</span><span><strong>Create your account.</strong><br /><span className="text-[#687970]">Use email or an available sign-in option.</span></span></li><li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#183126] text-xs font-bold text-white">2</span><span><strong>Add your business and service.</strong><br /><span className="text-[#687970]">Choose in-person, remote, or both, then add pricing, photos, and availability.</span></span></li><li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#183126] text-xs font-bold text-white">3</span><span><strong>Receive real customer requests.</strong><br /><span className="text-[#687970]">Ask questions, send quotes, and accept work that fits.</span></span></li></ol>
           <ProviderSignupButton href={signupHref} />
           <p className="mt-4 text-center text-sm text-[#687970]">Already have an account? <Link href={loginHref} className="font-bold text-[#183126] underline decoration-[#c9be45] decoration-2 underline-offset-4">Log in</Link></p>
-        </aside>}
+        </aside>
       </section>
 
       <section className="border-y border-[#183126]/10 bg-white/65">
