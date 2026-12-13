@@ -34,3 +34,15 @@ test("billing design uses its own readable dark palette and collapsible card gri
   assert.match(css, /\.provider-billing \.provider-billing-plan/);
   assert.match(css, /\.provider-billing \.provider-billing-button:focus-visible/);
 });
+
+test("the payout actions share styling and wrap without changing the Stripe controls", () => {
+  const panel = read("components/billing-panel.tsx");
+  const css = read("components/provider-billing-panel.css");
+  const actions = panel.slice(panel.indexOf('className="provider-billing-payout-actions"'), panel.indexOf('<section className="provider-billing-card provider-billing-tax"'));
+  assert.match(actions, /data-paired=\{!providerAgeVerified\}/);
+  assert.equal((actions.match(/className="provider-billing-button provider-billing-button--green"/g) ?? []).length, 2);
+  assert.match(actions, /!providerAgeVerified && <button[\s\S]*?openStripe\("\/api\/stripe\/provider-age-verification"\)/);
+  assert.match(actions, /status\.ageVerification\.status === "pending"\} aria-busy/);
+  assert.match(actions, /disabled=\{Boolean\(working\) \|\| status\?\.configured === false\} onClick=\{\(\) => void openStripe\("\/api\/stripe\/connect"\)\}/);
+  assert.match(css, /\.provider-billing-payout-actions\[data-paired="true"\] \{[\s\S]*?repeat\(auto-fit, minmax\(min\(100%, 10rem\), 1fr\)\)[\s\S]*?gap: \.6rem;/);
+});
