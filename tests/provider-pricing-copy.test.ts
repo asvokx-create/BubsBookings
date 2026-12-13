@@ -84,3 +84,16 @@ test("known providers get the correct next action without changing checkout or e
     assert.doesNotMatch(html, /aria-describedby="pro-payment-terms"/);
   }
 });
+
+test("Recommended appears only on Pro and does not replace the current-plan marker", async () => {
+  for (const fixture of [null, { plan: "starter", trialEligible: true }, { plan: "pro", trialEligible: false }] as const) {
+    const { html } = await renderPricing(fixture);
+    const starter = html.match(/<article aria-labelledby="pricing-starter"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    const pro = html.match(/<article aria-labelledby="pricing-pro"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    assert.ok(starter && pro);
+    assert.doesNotMatch(starter, /Recommended/);
+    assert.equal((pro.match(/>Recommended</g) ?? []).length, 1);
+    if (fixture?.plan === "pro") assert.match(pro, />Current plan</);
+    if (fixture?.plan === "starter") assert.match(starter, />Current plan</);
+  }
+});

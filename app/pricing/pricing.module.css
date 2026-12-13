@@ -39,6 +39,10 @@
 .cardHeading { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .cardHeading h2 { font-size: clamp(2rem, 4.2vw, 2.65rem); font-weight: 800; line-height: 1.05; }
 .badge { padding: .2rem .5rem; border-radius: .4rem; border: 1px solid currentColor; font-size: .75rem; font-weight: 700; }
+.recommendedBadge {
+  padding: .2rem .58rem; border-radius: 999px; background: #f4e16e;
+  color: #16271c; font-size: .75rem; font-weight: 800; line-height: 1.35;
+}
 .description { margin-top: .27rem; color: var(--pricing-secondary); }
 .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem; margin: .8rem 0 .65rem; line-height: 1.12; }
 .price strong { font-size: clamp(2.8rem, 5.6vw, 3.65rem); font-weight: 800; letter-spacing: -.055em; }

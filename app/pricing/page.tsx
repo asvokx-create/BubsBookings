@@ -146,6 +146,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
                 <article key={plan.id} aria-labelledby={"pricing-" + plan.id} className={`${styles.card} ${isPro ? styles.pro : ""}`}>
                   <div className={styles.cardHeading}>
                     <h2 id={"pricing-" + plan.id}>{details.name}</h2>
+                    {isPro && <span className={styles.recommendedBadge}>Recommended</span>}
                     {isCurrent && <span className={styles.badge}>Current plan</span>}
                   </div>
                   <p className={styles.description}>{plan.description}</p>
