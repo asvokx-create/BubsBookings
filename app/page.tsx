@@ -199,7 +199,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <ServiceCategoryIcon category="Home repair" />
             <h3>Listings are coming soon</h3>
             <p>Browse all service categories or list your business as an early provider.</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <div className="premium-empty-actions mt-5 flex flex-wrap justify-center gap-3">
               <Link href={`/requests?${new URLSearchParams({ ...(selectedCategory !== "All services" ? { category: selectedCategory } : {}), title: query || (selectedCategory !== "All services" ? selectedCategory : initialDelivery === "REMOTE" ? "Remote service request" : "Local service request"), delivery: initialDelivery === "REMOTE" ? "REMOTE" : "IN_PERSON", ...(location && initialDelivery !== "REMOTE" ? { location } : {}), radius: String(radius) }).toString()}`}>Request this service</Link>
               {location && radius < 50 && <Link href={marketplaceHref({ radius: 50 })}>Expand to 50 miles</Link>}
               {selectedCategory !== "All services" && <Link href={marketplaceHref({ category: "All services" })}>Remove category</Link>}
