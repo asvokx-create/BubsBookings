@@ -50,8 +50,16 @@ test("homepage has the focused seven-section structure and truthful provider pro
   for (const className of ["premium-hero", "premium-categories", "premium-featured", "premium-how", "premium-provider"]) {
     assert.match(home, new RegExp(`className="${className}(?: |")`));
   }
-  assert.match(home, /without paying for leads/);
-  assert.match(showcase, /Provider dashboard preview\. Sample empty account/);
+  assert.match(home, /Never pay for leads/);
+  assert.match(home, /<section id="how-it-works"/);
+  for (const step of ["1. Find a service", "2. Message or book", "3. Pay securely"]) assert.ok(home.includes(step));
+  assert.match(home, /href="\/providers\/join">Create a free listing/);
+  assert.match(home, /href="\/pricing">View pricing/);
+  assert.match(showcase, /Sample dashboard · illustrative earnings, reviews, and bookings/);
+  assert.match(showcase, /The numbers and bookings are fictional/);
+  assert.match(showcase, /\$1,250/);
+  assert.match(showcase, /4\.9 \/ 5/);
+  assert.doesNotMatch(showcase, /<Link|<button/);
   assert.doesNotMatch(home, /home-benefit-band|home-why|home-final-links|What people are saying/);
 });
 

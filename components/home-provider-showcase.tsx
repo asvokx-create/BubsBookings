@@ -1,41 +1,57 @@
 import BrandMark from "@/components/brand-mark";
-import UiIcon from "@/components/ui-icon";
+import UiIcon, { type UiIconName } from "@/components/ui-icon";
 import styles from "./home-provider-showcase.module.css";
 
-// A read-only, privacy-safe excerpt of provider-dashboard.tsx, not a second app.
-// Keep labels, empty states, and visual hierarchy aligned with the real overview.
+const navigation: Array<{ group: string; entries: Array<[UiIconName, string]> }> = [
+  { group: "Business", entries: [["overview", "Overview"], ["projects", "Hourly projects"], ["bookings", "Bookings"], ["opportunities", "Opportunities"], ["calendar", "Calendar"], ["messages", "Messages"], ["customers", "Customers"], ["services", "Listings"]] },
+  { group: "Growth", entries: [["marketing", "Marketing"], ["reviews", "Reviews"]] },
+  { group: "Financial", entries: [["revenue", "Earnings"], ["billing", "Billing & subscription"]] },
+];
+const metrics = [
+  ["Paid out this month", "$1,250", "Net earnings"],
+  ["Upcoming jobs", "3", "Accepted bookings"],
+  ["New requests", "2", "Waiting for a response"],
+  ["Average rating", "4.9 / 5", "Based on 28 reviews"],
+];
+const requests = [
+  ["JL", "Jamie L.", "Deep cleaning", "May 12", "New"],
+  ["SR", "Sam R.", "Deep cleaning", "May 13", "New"],
+  ["TK", "Taylor K.", "Standard cleaning", "May 14", "Accepted"],
+];
+
+// Illustrative, noninteractive data. Do not replace with account data.
 export default function HomeProviderShowcase() {
   return (
     <figure className={styles.showcase}>
-      <div className={styles.preview} role="img" aria-label="Provider dashboard overview: a green navigation rail, earnings and booking summaries, latest requests, and listings. Sample empty account; this preview is not interactive.">
+      <div className={styles.preview} role="img" aria-label="Sample provider dashboard showing example earnings, upcoming jobs, requests, and average rating. The numbers and bookings are fictional.">
         <div aria-hidden="true">
-          <div className={styles.brand}><BrandMark className="h-6 w-6" /><strong>BubsBookings</strong><span className={styles.providerBadge}>Provider</span></div>
+          <div className={styles.brand}>
+            <BrandMark className="h-6 w-6" /><strong>BubsBookings</strong><span className={styles.providerBadge}>Provider</span>
+            <span className={styles.switch}>Switch to consumer</span><UiIcon name="bell" /><span className={styles.avatar}>AM</span>
+          </div>
           <div className={styles.workspace}>
-            <div className={styles.sidebar}>
-              <small>Business</small>
-              <span className={styles.active}><UiIcon name="overview" />Overview</span>
-              <span><UiIcon name="projects" />Hourly projects</span>
-              <span><UiIcon name="calendar" />Bookings</span>
-              <span><UiIcon name="messages" />Messages</span>
-              <span><UiIcon name="services" />Listings</span>
-              <small>Growth</small>
-              <span><UiIcon name="marketing" />Marketing</span>
-            </div>
+            <div className={styles.sidebar}>{navigation.map(({ group, entries }) => <div key={group}>
+              <small>{group}</small>
+              {entries.map(([icon, label]) => <span key={label} className={icon === "overview" ? styles.active : undefined}><UiIcon name={icon} />{label}</span>)}
+            </div>)}</div>
             <div className={styles.content}>
-              <div className={styles.heading}><small>Today&apos;s overview</small><strong>Welcome, Provider.</strong><span>Here&apos;s what&apos;s happening with your business.</span></div>
-              <div className={styles.metrics}>
-                <div><span>Paid out this month</span><strong>$0</strong><small>No payouts received yet</small></div>
-                <div><span>Upcoming jobs</span><strong>0</strong><small>Your schedule is clear</small></div>
-                <div><span>New requests</span><strong>0</strong><small>No requests yet</small></div>
-                <div><span>Average rating</span><strong>Not available</strong><small>No reviews yet</small></div>
+              <div className={styles.header}>
+                <div className={styles.heading}><small>Today&apos;s overview</small><strong>Welcome, Alex.</strong><span>3 services · Seattle, WA <b>Pro plan</b></span></div>
+                <div className={styles.previewActions}><span>Customize page</span><span>+ Add a service</span></div>
               </div>
-              <div className={styles.panel}><small>Bookings</small><strong>Latest requests</strong><div className={styles.empty}><b>No requests yet</b><span>New customer booking requests will appear here.</span></div></div>
-              <div className={styles.panel}><small>Services</small><strong>Your listings</strong><div className={styles.empty}><b>No active listings</b><span>Create your first service</span></div></div>
+              <div className={styles.metrics}>{metrics.map(([title, value, note]) => <div key={title}><span>{title}</span><strong>{value}</strong><small>{note}</small></div>)}</div>
+              <div className={styles.quick}><div><small>Quick actions</small><strong>What would you like to manage?</strong></div><div><span>+ Add service</span><span>Manage listings</span><span>Update hours</span></div></div>
+              <div className={styles.panel}>
+                <div className={styles.panelHeading}><div><small>Bookings</small><strong>Latest requests</strong></div><span>View bookings</span></div>
+                <ul className={styles.requests}>{requests.map(([initials, name, service, date, status]) =>
+                  <li key={name}><span className={styles.avatar}>{initials}</span><div><strong>{name}</strong><small>{service} · {date}</small></div><b>{status}</b></li>
+                )}</ul>
+              </div>
             </div>
           </div>
         </div>
       </div>
-      <figcaption>Provider dashboard preview. Sample empty account; navigation is shortened to fit.</figcaption>
+      <figcaption>Sample dashboard · illustrative earnings, reviews, and bookings.</figcaption>
     </figure>
   );
 }

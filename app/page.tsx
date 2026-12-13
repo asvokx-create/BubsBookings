@@ -5,6 +5,7 @@ import AccountNav from "@/components/account-nav";
 import { HomeAnalyticsChoicesSlot } from "@/components/analytics-consent";
 import BrandLockup from "@/components/brand-lockup";
 import CustomSelect from "@/components/custom-select";
+import HomeExplainerArt from "@/components/home-explainer-art";
 import HomeProviderShowcase from "@/components/home-provider-showcase";
 import HomeServiceSearch from "@/components/home-service-search";
 import MobileSiteNav from "@/components/mobile-site-nav";
@@ -211,11 +212,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       </section>
 
       <section id="how-it-works" className="premium-how site-container scroll-mt-24 px-4 sm:px-6" aria-labelledby="how-heading">
-        <div className="premium-how-heading"><p>How it works</p><h2 id="how-heading">From search to booked <span>in minutes.</span></h2></div>
-        <ol className="premium-steps">
-          <li><span className="premium-step-number">1</span><UiIcon name="search" /><div><h3>Find a Service</h3><p>Search and browse available providers.</p></div></li>
-          <li><span className="premium-step-number">2</span><UiIcon name="messages" /><div><h3>Message or Book</h3><p>Ask questions, request a custom quote, or book directly.</p></div></li>
-          <li><span className="premium-step-number">3</span><UiIcon name="card" /><div><h3>Pay Securely</h3><p>Complete your booking through Stripe.</p></div></li>
+        <div className="premium-how-heading"><h2 id="how-heading">How it works</h2></div>
+        <ol className="premium-steps" role="list">
+          <li><HomeExplainerArt step="find" /><div><h3>1. Find a service</h3><p>Compare providers, prices, and reviews.</p></div></li>
+          <li><HomeExplainerArt step="message" /><div><h3>2. Message or book</h3><p>Ask a question, request a quote, or book directly.</p></div></li>
+          <li><HomeExplainerArt step="pay" /><div><h3>3. Pay securely</h3><p>Pay for your confirmed booking through Stripe.</p></div></li>
         </ol>
       </section>
 
@@ -223,9 +224,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="premium-provider-inner">
           <div className="premium-provider-copy">
             <p>For providers</p>
-            <h2 id="provider-promo-heading">Your business. <span>All in one place.</span></h2>
-            <p>Create a free business page, accept bookings, manage clients, and grow your business without paying for leads.</p>
-            <Link href="/providers/join">Create a Free Listing <UiIcon name="arrow-right" /></Link>
+            <h2 id="provider-promo-heading">Your business, <span>all in one place.</span></h2>
+            <p>Create a free business page, manage bookings, and keep track of clients. Never pay for leads.</p>
+            <div className="premium-provider-actions">
+              <Link href="/providers/join">Create a free listing <UiIcon name="arrow-right" /></Link>
+              <Link href="/pricing">View pricing <UiIcon name="arrow-right" /></Link>
+            </div>
           </div>
           <HomeProviderShowcase />
         </div>
