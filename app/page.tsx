@@ -122,6 +122,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <Link href="/" aria-label="BubsBookings home" className="premium-header-logo flex min-w-0 items-center gap-2.5"><BrandLockup priority /></Link>
             <nav aria-label="Primary navigation" className="premium-desktop-nav hidden items-center lg:flex">
               <Link href="/providers/join">Create a listing</Link>
+              <Link href="/pricing">Pricing</Link>
               <Link href="/#how-it-works">How It Works</Link>
               <Link href="/guides">Guides</Link>
             </nav>

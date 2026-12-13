@@ -160,3 +160,13 @@ test("results filters center the decorative chevron and sort keeps only its oute
   assert.match(css, /#nearby-listings \.sort-control \.sort-control-select \{[^}]*border: 0 !important;[^}]*background: transparent !important;/);
   assert.match(css, /#nearby-listings \.sort-control \.sort-control-select:focus-visible \{[^}]*outline: 3px solid/);
 });
+
+test("provider pricing is in desktop homepage navigation and the mobile drawer", () => {
+  const home = read("app", "page.tsx");
+  const primaryNav = home.match(/<nav aria-label="Primary navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(primaryNav, "homepage primary navigation is present");
+  assert.match(primaryNav, /<Link href="\/providers\/join">Create a listing<\/Link>\s*<Link href="\/pricing">Pricing<\/Link>/);
+  assert.match(home, /<MobileSiteNav home \/>/);
+  const drawer = read("components", "mobile-site-nav.tsx");
+  assert.match(drawer, /\["Pricing", "\/pricing"\]/);
+});
