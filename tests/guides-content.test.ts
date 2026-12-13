@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { getGuide, GUIDES } from "../lib/guides.ts";
+import { getGuide, GUIDES, prioritizeProviderPlanGuide, PROVIDER_PLAN_GUIDE_SLUG } from "../lib/guides.ts";
 
 test("guides and homepage explain current marketplace, partner, and payout behavior", async () => {
   const [guides, indexPage, articlePage, homePage] = await Promise.all([
@@ -131,4 +131,29 @@ test("provider getting-started guide describes marketplace location and separate
   assert.match(safety, /does not store the full date of birth or receive or store identity documents/);
   assert.match(location, /currently supports account locations in the United States/);
   assert.match(article, /guide\.slug === "provider-getting-started-guide".*href="\/provider-safety"/);
+});
+
+test("Starter vs. Pro is first for eligible audiences without changing other guides", () => {
+  for (const guides of [GUIDES, GUIDES.filter((guide) => guide.category === "Provider growth")]) {
+    const prioritized = prioritizeProviderPlanGuide(guides);
+    assert.equal(prioritized[0].slug, PROVIDER_PLAN_GUIDE_SLUG);
+    assert.equal(prioritized.length, guides.length);
+    assert.deepEqual(prioritized.slice(1), guides.filter((guide) => guide.slug !== PROVIDER_PLAN_GUIDE_SLUG));
+  }
+  for (const guides of [GUIDES.filter((guide) => guide.category === "Partner program"), GUIDES.filter((guide) => !["Partner program", "Provider growth"].includes(guide.category))]) {
+    assert.deepEqual(prioritizeProviderPlanGuide(guides), guides);
+  }
+});
+
+test("the plan guide explains the price example, seat costs, and where to compare plans", () => {
+  const guide = getGuide(PROVIDER_PLAN_GUIDE_SLUG);
+  assert.ok(guide);
+  assert.equal(guide.ctaHref, "/pricing");
+  const copy = guide.sections.flatMap((section) => section.paragraphs).join(" ");
+  assert.match(copy, /three total team seats|3 seats total, counting the owner/);
+  assert.match(copy, /extra employee seat costs \$0\.50 per month/);
+  assert.match(copy, /complete two paid bookings of \$150\.00 each in one month/);
+  assert.match(copy, /Starter costs \$30\.00 in booking fees/);
+  assert.match(copy, /Pro costs \$27\.99 including its \$9\.99 monthly subscription/);
+  assert.match(copy, /excludes Stripe processing, extra team seats, and the separate customer service fee/);
 });
