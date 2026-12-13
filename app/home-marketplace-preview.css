@@ -597,3 +597,49 @@ html[data-theme="dark"] .marketplace-listing-grid .marketplace-listing-card [dat
   outline: 3px solid var(--marketplace-control-focus, var(--focus-ring)) !important;
   outline-offset: 2px;
 }
+
+/* A retained page-enter transform made the fixed sheet relative to the
+   tall results section instead of the phone viewport. */
+.home-v2 #nearby-listings {
+  position: relative;
+  animation: none;
+}
+
+#nearby-listings details > .marketplace-filters-panel {
+  position: fixed;
+  z-index: 80;
+  inset-inline: .75rem;
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - max(.75rem, env(safe-area-inset-top)) - max(.75rem, env(safe-area-inset-bottom)));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--v2-border);
+  border-radius: 1.75rem;
+  background: var(--v2-paper);
+  color: var(--v2-ink);
+  box-shadow: var(--v2-shadow);
+}
+
+#nearby-listings details > .marketplace-filters-panel > div:first-child,
+#nearby-listings .marketplace-filters-panel button[aria-label="Close filters"] {
+  border-color: var(--v2-border);
+}
+
+#nearby-listings .marketplace-filters-label {
+  color: var(--v2-muted);
+}
+
+#nearby-listings details:not([open]) > .marketplace-filters-panel {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  #nearby-listings details > .marketplace-filters-panel {
+    position: absolute;
+    inset-inline: 0 auto;
+    bottom: auto;
+    margin-top: .75rem;
+    width: min(620px, 100%);
+    max-height: min(40rem, calc(100dvh - 7rem));
+  }
+}
