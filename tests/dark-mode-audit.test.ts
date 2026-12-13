@@ -43,7 +43,7 @@ test("dark mode has explicit surfaces for the audited visual exceptions", () => 
   for (const className of ["premium-hero", "premium-provider"]) {
     assert.match(home, new RegExp(`className="${className}(?: |")`));
   }
-  assert.match(serviceCard, /className="premium-service-card /);
+  assert.match(serviceCard, /className=\{`premium-service-card compact-service-card\$\{marketplaceLayout/);
   for (const className of ["settings-theme-option", "settings-secondary-action", "settings-logout-action"]) {
     assert.match(settings, new RegExp(className));
   }
