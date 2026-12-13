@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { PLAN_ENTITLEMENTS, type ProviderPlan } from "../lib/plans.ts";
 import * as financials from "../lib/booking-financials.ts";
+import * as teamSeatRules from "../lib/team-seat-rules.ts";
 
 const source = readFileSync(new URL("../app/pricing/page.tsx", import.meta.url), "utf8");
 const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
@@ -18,6 +19,8 @@ type Fixture = { plan: ProviderPlan; trialEligible: boolean } | null;
 async function renderPricing(fixture: Fixture, selected?: string | string[]) {
   const pageModule = { exports: {} as { default: (props: { searchParams: Promise<{ plan?: string | string[] }> }) => Promise<ReactElement> } };
   const deps: Record<string, unknown> = {
+    "./pricing.module.css": {},
+    "@/lib/team-seat-rules": teamSeatRules,
     "next/link": (props: Record<string, unknown>) => createElement("a", props),
     "next/headers": { headers: async () => new Headers() },
     "@/lib/auth": { isAuthConfigured: () => true, auth: { api: { getSession: async () => fixture ? { user: { id: "fixture", email: "fixture@example.invalid" } } : null } } },
@@ -35,25 +38,29 @@ async function renderPricing(fixture: Fixture, selected?: string | string[]) {
   return { html, copy: html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ") };
 }
 
-test("pricing shows equal comparison categories, real billing numbers and a bounded example", async () => {
+test("pricing shows both reference cards, real billing numbers and a bounded example", async () => {
   const { html, copy } = await renderPricing(null, ["pro", "ignored"]);
   assert.match(copy, /Pro selected/);
-  assert.match(copy, /Starter .* \$0 per month/);
-  assert.match(copy, /Pro .* \$9\.99 per month/);
-  assert.match(copy, /10% on completed paid bookings, capped at \$200 per booking/);
-  assert.match(copy, /6% on completed paid bookings, capped at \$100 per booking/);
-  assert.match(copy, /5 photos across all listings/);
-  assert.match(copy, /Starter costs \$30\. Pro costs \$27\.99/);
-  assert.match(copy, /excludes Stripe processing and any extra seats/);
+  assert.match(copy, /Starter .* \$0 \/ per month/);
+  assert.match(copy, /Pro .* \$9\.99 \/ per month/);
+  assert.match(copy, /10% booking fee Capped at \$200 per booking/);
+  assert.match(copy, /6% booking fee Capped at \$100 per booking/);
+  assert.match(copy, /5 photos total across all listings/);
+  assert.match(copy, /3 seats included · \$0\.50\/month per extra seat/);
+  assert.match(copy, /Booking fees apply only to completed, paid bookings\. Stripe processing is separate/);
+  assert.match(copy, /Two \$150 completed, paid bookings in one month .* Starter \$30\.00 Pro \$27\.99 Includes subscription/);
+  assert.match(copy, /Excludes Stripe processing and any extra seats/);
   assert.match(copy, /Stripe processing cost allocated to the service is deducted from provider earnings/);
   assert.match(copy, /Customers pay a separate \$2\.99 .* no separate card-processing surcharge/);
   assert.match(html, /href="\/providers\/join\?plan=starter"/);
   assert.match(html, /href="\/providers\/join\?plan=pro" aria-describedby="pro-payment-terms"/);
   assert.match(copy, /Eligible providers get one 30-day trial\. A card is required\..*unless you cancel/);
   assert.doesNotMatch(copy, /\$0 always|Save at \$250|annual savings|most popular/i);
-  for (const title of ["Booking fee", "Listings", "Team access", "Booking and client tools", "Reminders and insights"]) {
-    assert.equal((html.match(new RegExp(">" + title + "</dt>", "g")) ?? []).length, 2);
+  for (const title of ["Booking tools", "Client management", "Email marketing"]) {
+    assert.equal((html.match(new RegExp(">" + title + "</h3>", "g")) ?? []).length, 1);
   }
+  assert.match(html, /href="\/payment-billing"/);
+  assert.match(html, /<h1>Simple pricing for providers<\/h1>/);
   assert.doesNotMatch((await renderPricing(null, "invalid")).copy, /selected/);
 });
 
