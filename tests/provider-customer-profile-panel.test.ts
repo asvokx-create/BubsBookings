@@ -87,6 +87,12 @@ test("desktop and phone open the matching past customer in a persistent panel",a
     await flush();
     assert.ok(match(f.dialog(),n=>n.type==="h2"&&n.props.children==="Past Customer A"));
     assert.ok(match(f.dialog(),n=>n.props.children==="buyer-a@example.test"));
+    const header = match(f.dialog(), n => n.type === "div" && Array.isArray(n.props.children) &&
+      n.props.children.some(child => (child as Tree)?.props?.["aria-label"] === "Close client profile"));
+    assert.ok(header, "profile header contains the close button");
+    assert.match(String(header.props.className), /(?:^| )p-4(?: |$)/);
+    assert.ok(match(header, n => typeof n.props.className === "string" &&
+      n.props.className.split(" ").includes("min-w-0") && Boolean(match(n, child => child.type === "h2"))));
     f.close();
     assert.equal(f.dialog(),undefined);
   }
