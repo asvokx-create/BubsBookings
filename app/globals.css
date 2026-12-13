@@ -2508,6 +2508,7 @@ html[data-theme="dark"] .account-page > header {
   transition: right .18s ease, left .18s ease;
 }
 
+.public-site-nav a[aria-current="page"]::after,
 .public-site-nav a:hover::after,
 .public-site-nav a:focus-visible::after {
   right: 0;

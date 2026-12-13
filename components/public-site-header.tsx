@@ -11,9 +11,9 @@ const primaryLinks = [
   ["Guides", "/guides"],
 ] as const;
 
-type PublicSiteHeaderProps = { className?: string };
+type PublicSiteHeaderProps = { className?: string; activePath?: string };
 
-export default function PublicSiteHeader({ className = "" }: PublicSiteHeaderProps) {
+export default function PublicSiteHeader({ className = "", activePath }: PublicSiteHeaderProps) {
   return (
     <header className={`public-site-header ${className}`.trim()}>
       <div className="site-container-wide flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
@@ -21,7 +21,7 @@ export default function PublicSiteHeader({ className = "" }: PublicSiteHeaderPro
           <BrandLockup priority />
         </Link>
         <nav aria-label="Primary navigation" className="public-site-nav hidden items-center lg:flex">
-          {primaryLinks.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+          {primaryLinks.map(([label, href]) => <Link key={href} href={href} aria-current={activePath === href ? "page" : undefined}>{label}</Link>)}
         </nav>
         <div className="public-site-actions flex items-center gap-2">
           <Link href="/#nearby-listings" aria-label="Search services" className="public-site-search hidden sm:grid"><UiIcon name="search" /></Link>

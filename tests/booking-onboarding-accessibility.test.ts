@@ -17,8 +17,12 @@ test('onboarding step transitions and availability controls expose focus and sta
  assert.match(s,/if \(previousStepRef.current === step\) return/);
  assert.match(s,/ref=\{stepHeadingRef\} tabIndex=\{-1\} aria-describedby=\{stepStatusId\}/);
  assert.match(s,/aria-label="Custom service category"/);
- assert.match(s,/aria-pressed=\{enabled\} aria-label=\{`\$\{day\} availability`\}/);
- assert.match(s,/aria-label=\{`\$\{day\}: Open 24 hours`\}/);
- assert.match(s,/grid-cols-1 items-center gap-2 sm:grid-cols-\[minmax\(0,1fr\)_auto_minmax\(0,1fr\)\]/);
+ assert.match(s,/aria-pressed=\{enabled\} aria-label=\{`\$\{dayNames\[day\]\} availability`\}/);
+ assert.match(s,/aria-label=\{`\$\{dayNames\[day\]\}: Open 24 hours`\}/);
+ assert.match(s,/aria-current=\{index \+ 1 === step \? "step" : undefined\}/);
+ assert.match(s,/TimePicker ariaLabel=\{`\$\{day\} start time`\}/);
+ const css=read('app/providers/join/onboarding.module.css');
+ assert.match(css,/\.times \{ grid-column: 1 \/ -1/);
+ assert.match(css,/\.times \{ grid-column: auto/);
  assert.match(read('app/globals.css'),/\.provider-onboarding label:has\(input\[type="radio"\]:focus-visible\)/);
 });

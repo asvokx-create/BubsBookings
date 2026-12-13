@@ -16,17 +16,20 @@ test("quote-only is an explicit pricing mode with no numeric public price", () =
   assert.match(migration, /pricing_type_snapshot IN \('FIXED', 'HOURLY', 'QUOTE_ONLY'\)/);
 });
 
-test("listing creation and editing expose the custom quote toggle without requiring a price", () => {
+test("listing creation and editing expose custom quote mode without requiring a price", () => {
   const onboarding = read("app", "providers", "join", "onboarding-form.tsx");
   const onboardingApi = read("app", "api", "providers", "onboarding", "route.ts");
   const editor = read("app", "provider", "services", "[serviceId]", "edit", "listing-editor.tsx");
   const editorApi = read("app", "api", "providers", "services", "[serviceId]", "route.ts");
 
   for (const source of [onboarding, editor]) {
-    assert.match(source, /Custom Quote Only/);
+
     assert.match(source, /Customers will contact you for a personalized quote instead of booking at a fixed price\./);
     assert.match(source, /pricingType === "QUOTE_ONLY"/);
   }
+  assert.match(onboarding, /\["QUOTE_ONLY", "Custom quote", "messages"\]/);
+  assert.match(onboarding, /name="pricingType" value=\{value\}/);
+  assert.match(editor, /Custom Quote Only/);
   assert.match(onboardingApi, /pricingType === "QUOTE_ONLY" \? 0/);
   assert.match(editorApi, /pricingType === "QUOTE_ONLY"\) effectivePriceCents = ownership\.rows\[0\]\.current_price_cents/);
 });

@@ -42,11 +42,14 @@ test("major public routes share the premium homepage information architecture", 
     ["app", "pricing", "page.tsx"],
     ["app", "about", "page.tsx"],
     ["app", "support", "page.tsx"],
-    ["app", "providers", "join", "page.tsx"],
     ["app", "partners", "page.tsx"],
   ]) {
     assert.match(read(...route), /<PublicSiteHeader \/>/);
   }
+  const listing = read("app", "providers", "join", "page.tsx");
+  const listingHeaders = listing.match(/<PublicSiteHeader activePath="\/providers\/join" \/>/g);
+  assert.equal(listingHeaders?.length, 2, "both signed-in and signed-out entries reuse the shared header and mark the listing route current");
+  assert.match(header, /aria-current=\{activePath === href \? "page" : undefined\}/);
   assert.match(read("app", "services", "page.tsx"), /redirect\(`\/\$\{query\.size/);
 });
 
