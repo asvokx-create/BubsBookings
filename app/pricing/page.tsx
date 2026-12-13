@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import styles from "./pricing.module.css";
 import { headers } from "next/headers";
 import { auth, isAuthConfigured } from "@/lib/auth";
 import { isOwnerEmail } from "@/lib/admin";
 import { database } from "@/lib/database";
 import { PLAN_ENTITLEMENTS, type ProviderPlan } from "@/lib/plans";
+import { EXTRA_TEAM_SEAT_PRICE_CENTS } from "@/lib/team-seat-rules";
 import { getStripeMode } from "@/lib/stripe";
 import PublicSiteHeader from "@/components/public-site-header";
 import { calculateBookingFinancialSnapshot, DEFAULT_CUSTOMER_SERVICE_FEE_CENTS, providerFeeBasisPoints, providerFeeCapCents } from "@/lib/booking-financials";
@@ -17,31 +19,6 @@ export const metadata: Metadata = publicPageMetadata({
   pathname: "/pricing",
 });
 
-const plans = [
-  {
-    id: "starter",
-    description: "A free monthly plan for solo providers getting started.",
-    listings: "2 services, up to 5 photos across all listings",
-    team: "1 owner seat",
-    tools: "Booking calendar, messaging, and shared client tools",
-    extras: "24-hour reminders, basic analytics, and booking links and QR codes",
-  },
-  {
-    id: "pro",
-    description: "A lower booking fee and more tools for teams and repeat customers.",
-    listings: "Unlimited services, photos, and locations",
-    team: "3 seats included; extra seats cost $0.50 each per month",
-    tools: "Starter tools plus custom booking questions. Coupon promotions & repeat-customer offers",
-    extras: "Advanced reminders and analytics, priority support, and browse placement",
-  },
-] as const;
-
-const sharedClientTools = [
-  "Customer records, booking history, private tags & notes",
-  "Email campaigns with audience segments, branded templates & reporting",
-  "Unsubscribe and suppression handling",
-];
-
 const billingHref = "/provider/dashboard/billing";
 const money = (cents: number) => new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -49,6 +26,49 @@ const money = (cents: number) => new Intl.NumberFormat("en-US", {
   minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
 }).format(cents / 100);
 const proPrice = money(Math.round(PLAN_ENTITLEMENTS.pro.monthlyPrice * 100));
+
+const plans = [
+  {
+    id: "starter",
+    description: "For solo providers getting started.",
+    features: [
+      `${PLAN_ENTITLEMENTS.starter.serviceLimit} service listings`,
+      `${PLAN_ENTITLEMENTS.starter.photoLimit} photos total across all listings`,
+      `${PLAN_ENTITLEMENTS.starter.teamSeatLimit} owner seat`,
+      `${PLAN_ENTITLEMENTS.starter.reminderHours[0]}-hour reminders`,
+      "Basic analytics",
+    ],
+  },
+  {
+    id: "pro",
+    description: "For growing businesses and teams.",
+    features: [
+      "Unlimited services, photos and locations",
+      `${PLAN_ENTITLEMENTS.pro.teamSeatLimit} seats included · ${money(EXTRA_TEAM_SEAT_PRICE_CENTS)}/month per extra seat`,
+      "Custom booking questions and promotions",
+      "Advanced reminders and analytics",
+      "Priority support and browse placement",
+    ],
+  },
+] as const;
+
+const sharedTools = [
+  { icon: "calendar", title: "Booking tools", description: "Calendar, messaging, booking links and QR codes." },
+  { icon: "people", title: "Client management", description: "Client records, booking history, private notes and tags." },
+  { icon: "mail", title: "Email marketing", description: "Branded campaigns, audience segments and reporting." },
+] as const;
+
+const iconPaths = {
+  calendar: "M7 2v4m10-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z",
+  people: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 2 10 7L22 6",
+  check: "m5 12 4 4L19 6",
+  arrow: "M4 12h15m-6-6 6 6-6 6",
+};
+
+function PricingIcon({ name }: { name: keyof typeof iconPaths }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[name]} /></svg>;
+}
 
 // An illustration for the same two bookings, not a guarantee about monthly volume.
 const exampleBookingCents = 15_000;
@@ -92,94 +112,109 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
   const canStartTrial = currentPlan === "starter" && currentProvider?.trialEligible === true;
   const showPublicTrialTerms = currentPlan === null || canStartTrial;
 
+  const showProAction = currentPlan === null || currentPlan === "starter";
+  const monthlyTotal = (cents: number) => new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD",
+  }).format(cents / 100);
+
   return (
-    <main className="pricing-page min-h-screen bg-[#f8f7f3] text-[#183126]">
+    <main className="pricing-page min-h-screen">
       <PublicSiteHeader />
 
-      <section className="pricing-hero border-b border-[#183126]/10">
-        <div className="site-container px-5 py-10 sm:px-8 sm:py-14">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-[#d2dfd7]">Provider pricing</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">Compare provider plans</h1>
-          <p className="mt-4 max-w-xl text-base leading-7 text-[#d1ddd6]">Neither plan charges for leads, inquiries, messages, or quotes. Starter has no monthly charge.</p>
+      <div className={styles.content}>
+        <div className={styles.intro}>
+          <h1>Simple pricing for providers</h1>
+          <p>Never pay for leads, inquiries, messages, or quotes.</p>
         </div>
-      </section>
 
-      <section id="plans" aria-labelledby="plans-heading" className="site-container-wide scroll-mt-20 px-4 py-9 sm:px-8 sm:py-14">
-        <div className="mx-auto max-w-4xl">
-          <h2 id="plans-heading" className="mb-6 text-2xl font-bold">Starter and Pro</h2>
+        <section id="plans" aria-label="Compare provider plans" className={styles.plans}>
           {currentPlan && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#183126]/10 bg-[#183126] px-5 py-4 text-white">
-              <div><p className="text-sm text-[#d8e5dd]">Your current plan</p><p className="font-bold">{PLAN_ENTITLEMENTS[currentPlan].name}</p></div>
-              <Link href={billingHref} className="inline-flex min-h-11 items-center rounded-full bg-[#eee25a] px-5 py-2 text-sm font-bold text-[#183126] hover:bg-[#f5ea6b]">Manage billing</Link>
+            <div className={styles.current}>
+              <div><p>Your current plan</p><strong>{PLAN_ENTITLEMENTS[currentPlan].name}</strong></div>
+              <Link href={billingHref} className={styles.action}>Manage billing <PricingIcon name="arrow" /></Link>
             </div>
           )}
-          {selectedPlan && <p className="mb-5 text-sm font-semibold text-[var(--bb-text-muted)]">{PLAN_ENTITLEMENTS[selectedPlan.id].name} selected. Review the plan details below.</p>}
+          {selectedPlan && <p className={styles.selection}>{PLAN_ENTITLEMENTS[selectedPlan.id].name} selected. Review the plan details below.</p>}
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className={styles.planGrid}>
             {plans.map((plan) => {
               const isPro = plan.id === "pro";
               const isCurrent = currentPlan === plan.id;
               const details = PLAN_ENTITLEMENTS[plan.id];
               const feeCap = providerFeeCapCents(plan.id);
               return (
-                <article key={plan.id} aria-labelledby={"pricing-" + plan.id} className="pricing-plan-card flex min-w-0 flex-col rounded-xl border border-[#183126]/15 bg-white p-6 sm:p-7">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <h3 id={"pricing-" + plan.id} className="text-2xl font-bold">{details.name}</h3>
-                    {isCurrent && <span className="rounded-md border border-current px-2 py-1 text-xs font-bold">Current plan</span>}
+                <article key={plan.id} aria-labelledby={"pricing-" + plan.id} className={`${styles.card} ${isPro ? styles.pro : ""}`}>
+                  <div className={styles.cardHeading}>
+                    <h2 id={"pricing-" + plan.id}>{details.name}</h2>
+                    {isCurrent && <span className={styles.badge}>Current plan</span>}
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-[var(--bb-text-muted)]">{plan.description}</p>
-                  <p className="mt-4 text-3xl font-bold tracking-tight">
-                    {money(Math.round(details.monthlyPrice * 100))} <span className="text-sm font-normal text-[var(--bb-text-muted)]">per month</span>
+                  <p className={styles.description}>{plan.description}</p>
+                  <p className={styles.price}>
+                    <strong>{money(Math.round(details.monthlyPrice * 100))}</strong>{" "}
+                    <span><span aria-hidden="true">/</span><span className="sr-only">per</span> month</span>
                   </p>
-
-                  <dl className="my-5 flex-1 space-y-3 border-y border-[var(--bb-border)] py-4 text-sm leading-6">
-                    <div><dt className="font-semibold">Booking fee</dt><dd>{providerFeeBasisPoints(plan.id) / 100}% on completed paid bookings{feeCap !== null && ", capped at " + money(feeCap) + " per booking"}</dd></div>
-                    <div><dt className="font-semibold">Listings</dt><dd>{plan.listings}</dd></div>
-                    <div><dt className="font-semibold">Team access</dt><dd>{plan.team}</dd></div>
-                    <div><dt className="font-semibold">Booking and client tools</dt><dd>{plan.tools}</dd></div>
-                    <div><dt className="font-semibold">Reminders and insights</dt><dd>{plan.extras}</dd></div>
-                  </dl>
+                  <p className={styles.fee}><strong>{providerFeeBasisPoints(plan.id) / 100}% booking fee</strong></p>
+                  {feeCap !== null && <p className={styles.description}>Capped at {money(feeCap)} per booking</p>}
+                  <ul className={styles.features} role="list">
+                    {plan.features.map((feature) => <li key={feature}><PricingIcon name="check" /><span>{feature}</span></li>)}
+                  </ul>
 
                   {isCurrent ? (
-                    <p className="text-sm font-semibold">You are on this plan.</p>
+                    <p className={styles.planStatus}>You are on this plan.</p>
                   ) : !isPro ? (
-                    currentPlan === null
-                      ? <Link href="/providers/join?plan=starter" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#183126] px-5 py-3 text-center text-sm font-bold text-white hover:bg-[#294b3c]">Choose Starter</Link>
-                      : null
-                  ) : currentPlan === "owner" || currentPlan === "business" ? (
-                    <p className="text-sm font-semibold">Your current plan already includes Pro tools.</p>
+                    currentPlan === null && <Link href="/providers/join?plan=starter" className={styles.action}>Start for free <PricingIcon name="arrow" /></Link>
+                  ) : !showProAction ? (
+                    <p className={styles.planStatus}>Your current plan already includes Pro tools.</p>
                   ) : (
-                    <div>
-                      <Link href={currentPlan === null ? "/providers/join?plan=pro" : billingHref} aria-describedby="pro-payment-terms" className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#eee25a] px-5 py-3 text-center text-sm font-bold text-[#183126] hover:bg-[#f5ea6b]">
-                        {currentPlan === null ? "Create a provider profile for Pro" : canStartTrial ? "Continue to billing for trial" : "Choose Pro"}
-                      </Link>
-                      <p id="pro-payment-terms" className="mt-3 text-sm leading-6 text-[var(--bb-text-muted)]">
-                        {showPublicTrialTerms
-                          ? <>Eligible providers get one 30-day trial. A card is required. The plan renews at {proPrice}/month unless you cancel in Billing before the trial ends. The Pro booking fee still applies during the trial.</>
-                          : <>Pro costs {proPrice}/month and renews monthly. Cancel renewal in Billing; access continues through the current billing period.</>}
-                      </p>
-                    </div>
+                    <Link href={currentPlan === null ? "/providers/join?plan=pro" : billingHref} aria-describedby="pro-payment-terms" className={styles.action}>
+                      {canStartTrial ? "Continue to billing for trial" : "Choose Pro"} <PricingIcon name="arrow" />
+                    </Link>
                   )}
                 </article>
               );
             })}
           </div>
+          <p className={styles.disclosure}>Booking fees apply only to completed, paid bookings. Stripe processing is separate.</p>
+          {showProAction && (
+            <p id="pro-payment-terms" className={styles.disclosure}>
+              {showPublicTrialTerms
+                ? <>Eligible providers get one 30-day trial. A card is required. The plan renews at {proPrice}/month unless you cancel in Billing before the trial ends. The Pro booking fee still applies during the trial.</>
+                : <>Pro costs {proPrice}/month and renews monthly. Cancel renewal in Billing; access continues through the current billing period.</>}
+            </p>
+          )}
+        </section>
 
-          <section className="mt-6">
-            <h3 className="font-bold">Client tools included in both plans</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--bb-text-muted)]">
-              {sharedClientTools.map((tool) => <li key={tool}>{tool}</li>)}
-            </ul>
-          </section>
+        <section className={styles.shared} aria-labelledby="pricing-shared">
+          <h2 id="pricing-shared">Included in both plans</h2>
+          <ul className={styles.sharedGrid} role="list">
+            {sharedTools.map((tool) => (
+              <li key={tool.icon}>
+                <PricingIcon name={tool.icon} />
+                <h3>{tool.title}</h3>
+                <p>{tool.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-          <div className="mt-6 rounded-xl border border-[var(--bb-border)] bg-[var(--bb-surface)] p-5 sm:p-6">
-            <h3 className="font-bold">What does it cost for the same bookings?</h3>
-            <p className="mt-2 text-sm leading-6 text-[var(--bb-text-muted)]">For two {money(exampleBookingCents)} completed paid bookings in one month, Starter costs {money(exampleStarterCents)}. Pro costs {money(exampleProCents)}, including its monthly subscription. This example excludes Stripe processing and any extra seats.</p>
-            <p className="mt-3 text-sm leading-6 text-[var(--bb-text-muted)]">Stripe processing costs are separate from the BubsBookings platform fee. The Stripe processing cost allocated to the service is deducted from provider earnings, varies by transaction, and is not covered by the booking fee cap. Customers pay a separate {money(DEFAULT_CUSTOMER_SERVICE_FEE_CENTS)} BubsBookings service fee at checkout, with no separate card-processing surcharge.</p>
-            <Link href="/payment-billing" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">See payment and billing details</Link>
+        <section className={styles.example} aria-labelledby="pricing-example">
+          <div>
+            <h2 id="pricing-example">Compare monthly costs</h2>
+            <p>Two {money(exampleBookingCents)} completed, paid bookings in one month</p>
+            <small>Excludes Stripe processing and any extra seats.</small>
           </div>
+          <dl>
+            <div><dt>Starter</dt><dd>{monthlyTotal(exampleStarterCents)}</dd></div>
+            <div><dt>Pro</dt><dd>{monthlyTotal(exampleProCents)}</dd><dd className={styles.exampleNote}>Includes subscription</dd></div>
+          </dl>
+        </section>
+
+        <div className={styles.footer}>
+          <p>Stripe processing costs are separate from the BubsBookings platform fee. The Stripe processing cost allocated to the service is deducted from provider earnings, varies by transaction, and is not covered by the booking fee cap.</p>
+          <p>Customers pay a separate {money(DEFAULT_CUSTOMER_SERVICE_FEE_CENTS)} BubsBookings service fee at checkout, with no separate card-processing surcharge.</p>
+          <Link href="/payment-billing">Payment and billing details <PricingIcon name="arrow" /></Link>
         </div>
-      </section>
+      </div>
     </main>
   );
 }
