@@ -158,12 +158,13 @@ function mapService(row: ServiceRow): ServiceListing {
   };
 }
 
-export async function getServices(options: { query?: string; category?: string; delivery?: "ALL" | ServiceDeliveryType | "IN_PERSON" | "REMOTE"; location?: string; radiusMiles?: number; maxPrice?: number; maxDuration?: number; sort?: string; limit?: number } = {}) {
+export async function getServices(options: { query?: string; category?: string; delivery?: "ALL" | ServiceDeliveryType | "IN_PERSON" | "REMOTE"; location?: string; radiusMiles?: number; maxPrice?: number; maxDuration?: number; hourlyOnly?: boolean; sort?: string; limit?: number } = {}) {
   if (!isDatabaseConfigured()) return [];
   await reconcileExpiredComplimentaryProGrants();
 
   const values: Array<string | number | string[]> = [];
   const conditions = ["s.is_active = true", "s.provider_deleted_at IS NULL", "p.is_active = true", "p.age_verification_status = 'verified'"];
+  if (options.hourlyOnly) conditions.push("s.pricing_type = 'HOURLY'");
   const requestedLimit = options.limit ?? 50;
   const radiusMiles = options.radiusMiles && Number.isFinite(options.radiusMiles) ? Math.min(Math.max(options.radiusMiles, 1), MAX_SEARCH_RADIUS_MILES) : undefined;
   const searchOrigin = options.location && radiusMiles ? findUsCity(options.location) : undefined;

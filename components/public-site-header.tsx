@@ -11,9 +11,9 @@ const primaryLinks = [
   ["Guides", "/guides"],
 ] as const;
 
-type PublicSiteHeaderProps = { className?: string; activePath?: string };
+type PublicSiteHeaderProps = { className?: string; activePath?: string; showSearch?: boolean };
 
-export default function PublicSiteHeader({ className = "", activePath }: PublicSiteHeaderProps) {
+export default function PublicSiteHeader({ className = "", activePath, showSearch = true }: PublicSiteHeaderProps) {
   return (
     <header className={`public-site-header ${className}`.trim()}>
       <div className="site-container-wide flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
@@ -24,9 +24,9 @@ export default function PublicSiteHeader({ className = "", activePath }: PublicS
           {primaryLinks.map(([label, href]) => <Link key={href} href={href} aria-current={activePath === href ? "page" : undefined}>{label}</Link>)}
         </nav>
         <div className="public-site-actions flex items-center gap-2">
-          <Link href="/#nearby-listings" aria-label="Search services" className="public-site-search hidden sm:grid"><UiIcon name="search" /></Link>
+          {showSearch && <Link href="/#nearby-listings" aria-label="Search services" className="public-site-search hidden sm:grid"><UiIcon name="search" /></Link>}
           <MobileSiteNav />
-          <div className="public-site-account"><AccountNav /></div>
+          <div className="public-site-account"><AccountNav projectsActive={activePath === "/account/projects"} /></div>
         </div>
       </div>
     </header>
