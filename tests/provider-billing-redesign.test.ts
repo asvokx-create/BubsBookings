@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("eligible providers get a focused billing destination with dashboard navigation back", () => {
+  const dashboard = read("components/provider-dashboard.tsx");
+  const panel = read("components/billing-panel.tsx");
+  assert.match(dashboard, /showBillingStandalone = section === "billing" && Boolean\(provider\) && !isWorker/);
+  assert.match(dashboard, /!showBillingStandalone && <aside/);
+  assert.match(dashboard, /!showBillingStandalone && <nav aria-label="Provider dashboard sections"/);
+  assert.match(dashboard, /!showBillingStandalone && provider && !isWorker && <ProviderActivationChecklist/);
+  assert.match(dashboard, /section === "billing" && !isWorker && \(provider \? <BillingPanel plan=\{provider\.plan\}/);
+  assert.match(dashboard, /Owner-only company area/);
+  assert.match(panel, /<Link href="\/provider\/dashboard" className="provider-billing-back"/);
+  assert.match(panel, /<Link href="\/pricing"/);
+});
+
+test("the provider layout distinguishes Stripe mode, payout eligibility and tax setup", () => {
+  const panel = read("components/billing-panel.tsx");
+  assert.match(panel, /!status\.configured \? "Payments unavailable" : status\.mode === "live" \? "Live payments" : "Test mode"/);
+  assert.match(panel, /status\?\.connect\.state === "ready" && providerAgeVerified/);
+  assert.match(panel, /status\?\.connect\.taxReportingStatus === "active"/);
+  assert.match(panel, /openStripe\("\/api\/stripe\/tax-documents", \{ action: taxReportingReady \? "dashboard" : "setup" \}\)/);
+  assert.match(panel, /complimentaryProActive \? 0 : current\.monthlyPrice/);
+  assert.match(panel, /PLAN_ENTITLEMENTS\[plan\]/);
+});
+
+test("billing design uses its own readable dark palette and collapsible card grid", () => {
+  const css = read("components/provider-billing-panel.css");
+  assert.match(css, /html\[data-theme="dark"\] \.provider-billing/);
+  assert.match(css, /repeat\(auto-fit, minmax\(min\(100%, 22rem\), 1fr\)\)/);
+  assert.match(css, /\.provider-billing \.provider-billing-plan/);
+  assert.match(css, /\.provider-billing \.provider-billing-button:focus-visible/);
+});
