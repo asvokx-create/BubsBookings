@@ -1,3 +1,19 @@
+import { calculateBookingFinancialSnapshot } from "./booking-financials.ts";
+import { PLAN_ENTITLEMENTS } from "./plans.ts";
+import { EXTRA_TEAM_SEAT_PRICE_CENTS, INCLUDED_PRO_TEAM_SEATS } from "./team-seat-rules.ts";
+
+export const PROVIDER_PLAN_GUIDE_SLUG = "starter-vs-pro-provider-plans-and-trials";
+
+const guideMoney = (cents: number) => new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD",
+}).format(cents / 100);
+const comparisonBookingCents = 15_000;
+const comparisonBookingCount = 2;
+const starterExample = comparisonBookingCount * calculateBookingFinancialSnapshot(comparisonBookingCents, "starter").providerFeeCents;
+const proSubscriptionCents = Math.round(PLAN_ENTITLEMENTS.pro.monthlyPrice * 100);
+const proExample = proSubscriptionCents
+  + comparisonBookingCount * calculateBookingFinancialSnapshot(comparisonBookingCents, "pro").providerFeeCents;
+
 export type Guide = {
   slug: string;
   title: string;
@@ -12,6 +28,11 @@ export type Guide = {
   ctaDescription?: string;
   sections: Array<{ heading: string; paragraphs: string[]; checklist?: string[] }>;
 };
+
+export function prioritizeProviderPlanGuide(guides: readonly Guide[]) {
+  const featured = guides.find((guide) => guide.slug === PROVIDER_PLAN_GUIDE_SLUG);
+  return featured ? [featured, ...guides.filter((guide) => guide !== featured)] : guides;
+}
 
 export const GUIDES: Guide[] = [
   {
@@ -209,20 +230,24 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: "starter-vs-pro-provider-plans-and-trials",
+    slug: PROVIDER_PLAN_GUIDE_SLUG,
     title: "Starter vs. Pro: plans, trials, upgrades, and cancellation",
-    description: "Compare plan limits, understand the 30-day Pro trial, and learn what happens when you cancel a paid subscription.",
+    description: "Compare Starter and Pro with a monthly cost example, then see how team seats, the Pro trial, and cancellation work.",
     category: "Provider growth",
     readMinutes: 6,
     publishedAt: "2026-09-15",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-12",
     ctaHref: "/pricing",
     ctaLabel: "Compare provider plans",
     ctaHeading: "Choose the plan that fits your business",
     ctaDescription: "Compare current prices, fees, limits, and trial terms before making a billing change.",
     sections: [
       { heading: "Starter covers the essentials", paragraphs: ["Starter costs $0 per month and supports up to two services, up to five listing photos in total, owner-only access, core scheduling and messaging, basic analytics, a 24-hour reminder, and listing marketing tools. It also includes customer records with booking history, private tags and notes, plus email campaigns with audience segments, branded templates, reporting, unsubscribe handling, and suppression handling. Its BubsBookings platform fee is 10% of the service price on a paid booking, with a maximum of $200; Stripe processing costs are separate. Refunds or chargebacks can reduce or reverse the resulting earnings."] },
-      { heading: "Pro adds growth and team tools", paragraphs: ["Pro costs $9.99 per month and has a 6% BubsBookings platform fee with a maximum of $100 per booking. Stripe processing costs are separate. It includes unlimited services and photos, custom booking questions, advanced analytics, repeat-customer insights and in-app offers, one-hour and 24-hour reminders, coupon promotions, multiple locations, priority support, priority browse placement, and three total team seats."], checklist: ["Compare monthly subscription cost", "Estimate completed monthly booking volume", "Consider service, photo, team, and location needs", "Review the current pricing page before subscribing"] },
+      { heading: "Pro adds growth and team tools", paragraphs: ["Pro costs $9.99 per month and has a 6% BubsBookings platform fee with a maximum of $100 per booking. Stripe processing costs are separate. It includes unlimited services and photos, custom booking questions, advanced analytics, repeat-customer insights and in-app offers, one-hour and 24-hour reminders, coupon promotions, multiple locations, priority support, priority browse placement, and team access.", `Pro includes ${INCLUDED_PRO_TEAM_SEATS} seats total, counting the owner. Each extra employee seat costs ${guideMoney(EXTRA_TEAM_SEAT_PRICE_CENTS)} per month.`], checklist: ["Compare monthly subscription cost", "Estimate completed monthly booking volume", "Consider service, photo, team, and location needs", "Review the current pricing page before subscribing"] },
+      { heading: "Compare costs for the same two bookings", paragraphs: [
+        `If you complete two paid bookings of ${guideMoney(comparisonBookingCents)} each in one month, Starter costs ${guideMoney(starterExample)} in booking fees. Pro costs ${guideMoney(proExample)} including its ${guideMoney(proSubscriptionCents)} monthly subscription and the booking fees.`,
+        "This is an example for a regular paid month, not a trial or a savings guarantee. It excludes Stripe processing, extra team seats, and the separate customer service fee.",
+      ] },
       { heading: "The trial converts unless canceled", paragraphs: ["An eligible provider company may receive one 30-day Pro trial. A card is required, Pro features and the 6% booking fee apply during the trial, and the subscription automatically renews at $9.99 per month unless canceled before the trial ends."] },
       { heading: "Cancellation stops the next renewal", paragraphs: ["Use Billing to cancel the Pro subscription. You keep Pro access through the displayed current period or trial end, and the next renewal is stopped. You may reverse a scheduled cancellation before access ends. Canceling a plan does not erase active bookings, payment responsibilities, refunds, disputes, or other existing obligations."] },
     ],
