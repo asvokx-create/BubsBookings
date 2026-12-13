@@ -45,7 +45,7 @@ const plans = [
     features: [
       "Unlimited services, photos and locations",
       `${PLAN_ENTITLEMENTS.pro.teamSeatLimit} seats included · ${money(EXTRA_TEAM_SEAT_PRICE_CENTS)}/month per extra seat`,
-      "Custom booking questions and promotions",
+      "Custom booking questions. Coupon promotions & repeat-customer offers",
       "Advanced reminders and analytics",
       "Priority support and browse placement",
     ],
@@ -54,8 +54,8 @@ const plans = [
 
 const sharedTools = [
   { icon: "calendar", title: "Booking tools", description: "Calendar, messaging, booking links and QR codes." },
-  { icon: "people", title: "Client management", description: "Client records, booking history, private notes and tags." },
-  { icon: "mail", title: "Email marketing", description: "Branded campaigns, audience segments and reporting." },
+  { icon: "people", title: "Client management", description: "Customer records, booking history, private tags & notes." },
+  { icon: "mail", title: "Email marketing", description: "Email campaigns with audience segments, branded templates & reporting. Unsubscribe and suppression handling included." },
 ] as const;
 
 const iconPaths = {
