@@ -159,6 +159,18 @@ html[data-theme="dark"] .provider-billing .provider-billing-badge[data-tone="cau
 .provider-billing .provider-billing-button--on-plan:hover { background: #ffffff12; }
 
 .provider-billing .provider-billing-payouts { background: var(--billing-sage); scroll-margin-top: 6rem; }
+.provider-billing .provider-billing-payout-actions {
+  display: flex;
+  margin-top: .9rem;
+}
+.provider-billing .provider-billing-payout-actions[data-paired="true"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: stretch;
+  gap: .6rem;
+  max-width: 27rem;
+}
+.provider-billing .provider-billing-payout-actions[data-paired="true"] > .provider-billing-button { min-width: 0; padding-inline: .7rem; }
 .provider-billing .provider-billing-tax-note { margin-top: .85rem; color: var(--billing-muted); font-size: .76rem; line-height: 1.55; }
 .provider-billing .provider-billing-tax-note strong { color: var(--billing-ink); }
 .provider-billing .provider-billing-flow { margin-top: 1rem; }
