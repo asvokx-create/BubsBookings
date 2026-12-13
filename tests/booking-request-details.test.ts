@@ -13,7 +13,7 @@ const formEvent = { currentTarget: { contains: () => true }, preventDefault() {}
 function harness(overrides: Record<string, unknown> = {}) {
   const calls: string[] = [], errors: string[] = [], steps: string[] = [];
   const body = {};
-  const context = vm.createContext({ document: { body, activeElement: body }, focusResults: { current: false }, ...valid, addressLine2: "", accessInstructions: "", parentBookingId: "", packageId: "", addOnQuantities: {}, recurrence: "one_time", couponCode: "", bookingDisabled: false, serviceId: "test", hourlyConfig: null, additionalDurationMinutes: 0,
+  const context = vm.createContext({ document: { body, activeElement: body }, focusResults: { current: false }, addressDetails: { current: { open: false } }, ...valid, addressLine2: "", accessInstructions: "", parentBookingId: "", packageId: "", addOnQuantities: {}, recurrence: "one_time", couponCode: "", bookingDisabled: false, serviceId: "test", hourlyConfig: null, additionalDurationMinutes: 0,
     missingBookingRequestDetails, setError: (s: string) => errors.push(s), setShowFullyBooked: () => {}, setLoading: () => {}, setRequiresLogin: () => {}, setTime: () => {}, setTimeSlots: () => {}, setProviderTimeZone: () => {}, setConfirmedPricing: () => {}, setStep: (s: string) => steps.push(s),
     fetch: async (url: string) => { calls.push(url); return { ok: true }; }, responseJson: async () => ({ times: ["10:00"], timeZone: "America/Los_Angeles" }), ...overrides });
   vm.runInContext(ts.transpile(availability + request, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None }), context);
@@ -33,11 +33,13 @@ test("actual availability handler fetches without address, question answers or q
   await h.context.checkAvailability(formEvent);
   assert.equal(h.context.focusResults.current, true);
   assert.equal(h.calls.length, 1); assert.match(h.calls[0], /availability\?date=/); assert.equal(h.steps[0], "times");
+  assert.equal(h.context.addressDetails.current.open, false);
   assert.match(source, /<form noValidate onSubmit=\{checkAvailability\}/);
 });
 test("actual request handler blocks missing fields before network side effect", async () => {
   const h = harness({ addressLine1: "", postalCode: "", bookingQuestions: ["Required question"] });
   await h.context.confirmRequest(); assert.equal(h.calls.length, 0);
+  assert.equal(h.context.addressDetails.current.open, true);
   assert.match(h.errors[0], /street address/); assert.match(h.errors[0], /ZIP code/); assert.match(h.errors[0], /Required question/);
 });
 test("corrected in-person request and remote request can proceed", async () => {

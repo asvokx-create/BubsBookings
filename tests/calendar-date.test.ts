@@ -67,27 +67,16 @@ test("the shared date and time controls avoid operating-system pickers while pre
   assert.doesNotMatch(userFacingSources, /type="(?:date|datetime-local|month|week|time)"/);
 });
 
-test("the desktop booking panel docks to its grid column without an internal scroll area", () => {
+test("the listing booking and provider panels share a column and scroll with the page", () => {
   const bookingCard = readFileSync(join(projectRoot, "app", "services", "[slug]", "booking-card.tsx"), "utf8");
-  const stationaryPanel = readFileSync(join(projectRoot, "components", "stationary-booking-panel.tsx"), "utf8");
   const servicePage = readFileSync(join(projectRoot, "app", "services", "[slug]", "page.tsx"), "utf8");
-  const globalCss = readFileSync(join(projectRoot, "app", "globals.css"), "utf8");
+  const css = readFileSync(join(projectRoot, "app", "services", "[slug]", "listing-detail.module.css"), "utf8");
 
-  assert.match(stationaryPanel, /service-booking-panel min-w-0/);
-  assert.match(stationaryPanel, /<div ref=\{anchorRef\} className="min-w-0">/);
-  assert.match(stationaryPanel, /const containingBlockLeft = anchor\.closest<HTMLElement>\("\.service-detail-container"\)\?\.getBoundingClientRect\(\)\.left \?\? 0/);
-  assert.match(stationaryPanel, /position: "fixed", top, left: anchorRect\.left - containingBlockLeft, width: anchorRect\.width, zIndex: 40/);
-  assert.match(stationaryPanel, /const top = 6 \* parseFloat\(getComputedStyle\(document\.documentElement\)\.fontSize\)/);
-  assert.match(stationaryPanel, /window\.addEventListener\("scroll", syncDock, \{ passive: true \}\)/);
-  assert.match(servicePage, /lg:grid-cols-\[minmax\(0,1fr\)_minmax\(20rem,25rem\)\]/);
-  assert.doesNotMatch(servicePage, /data-service-detail-header/);
-  assert.match(servicePage, /<aside[^>]*className="service-booking-column min-w-0\b[^"]*"/);
-  const bookingPanelCss = globalCss.slice(globalCss.indexOf(".service-booking-column"), globalCss.indexOf(".service-detail-meta"));
-  assert.doesNotMatch(bookingPanelCss, /position: sticky|top: 7rem/);
-  assert.doesNotMatch(globalCss, /\.service-detail-container \{ animation: none !important; \}/);
-  assert.match(globalCss, /@media \(min-width: 1024px\) \{[\s\S]*?\.service-booking-column \{ align-self: stretch; \}/);
-  assert.doesNotMatch(bookingPanelCss, /position: relative/);
-  assert.doesNotMatch(bookingPanelCss, /max-height|overflow-y: (?:auto|scroll)/);
+  assert.match(servicePage, /<aside className=\{styles.sidebar\} aria-label="Booking and provider">/);
+  assert.match(servicePage, /<section id="listing-booking"/);
+  assert.doesNotMatch(servicePage, /StationaryBookingPanel/);
+  assert.match(css, /grid-template-areas: "hero sidebar" "details sidebar"/);
+  assert.doesNotMatch(css, /position: (?:fixed|sticky)|overflow-y: (?:auto|scroll)/);
   assert.match(bookingCard, /<BookingDatePicker/);
   assert.ok((bookingCard.match(/lg:hidden/g) ?? []).length >= 3);
 });

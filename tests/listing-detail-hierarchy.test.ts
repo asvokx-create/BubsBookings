@@ -5,12 +5,12 @@ import test from "node:test";
 const listing = readFileSync(new URL("../app/services/[slug]/page.tsx", import.meta.url), "utf8");
 const bookingJump = readFileSync(new URL("../app/services/[slug]/booking-jump-link.tsx", import.meta.url), "utf8");
 
-test("listing title, delivery, starting price and booking jump precede the gallery", () => {
-  const content = listing.slice(listing.indexOf('return (\n    <main'));
-  const positions = ["{service.title}</h1>", "{deliveryLabel(service.deliveryType)}", '"From " + startingPrice',
-    "<BookingJumpLink quoteOnly=", "<ListingPhotoGallery", 'id="listing-booking"'].map((fragment) => content.indexOf(fragment));
+test("listing details keep the photo, booking panel, and description in a stable reading order", () => {
+  const content = listing.slice(listing.indexOf('<main className='));
+  const positions = ["{service.title}</h1>", "{deliveryLabel(service.deliveryType)}",
+    "<BookingJumpLink quoteOnly=", "<ListingPhotoGallery", 'id="listing-booking"', "What&apos;s included"].map((fragment) => content.indexOf(fragment));
   assert.ok(positions.every((pos, i) => pos !== -1 && (i === 0 || pos > positions[i - 1])));
-  assert.match(content, /<aside id="listing-booking" aria-label="Booking options" tabIndex=\{-1\}[^>]*>\s*<StationaryBookingPanel/);
+  assert.match(content, /<section id="listing-booking" aria-label="Booking options" tabIndex=\{[-]1\}[^>]*>\s*<BookingCard/);
   assert.equal((content.match(/<BookingCard /g) ?? []).length, 1);
   assert.match(bookingJump, /href=\{"#" \+ targetId\}/);
   assert.match(bookingJump, /event\.preventDefault\(\);[\s\S]*booking\.focus\(\{ preventScroll: true \}\)/);
