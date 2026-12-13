@@ -149,3 +149,14 @@ test("mobile location picker dismisses explicitly, not while scrolling, and rest
   assert.match(picker, /querySelector\("summary"\)\?\.focus\(\{ preventScroll: true \}\)/);
   assert.match(picker, /function chooseLocation[\s\S]*?remember\(nextLocation, radius\);[\s\S]*?closePicker\(\);[\s\S]*?navigateToLocation\(nextLocation, radius\)/);
 });
+
+test("results filters center the decorative chevron and sort keeps only its outer border", () => {
+  const home = read("app", "page.tsx");
+  const css = read("app", "home-marketplace-preview.css");
+  const sort = read("components", "sort-select.tsx");
+
+  assert.match(home, /<summary className="[^"]*inline-flex[^"]*items-center[^"]*"><span>More filters<\/span><UiIcon name="chevron-down" className="[^"]*group-open:rotate-180/);
+  assert.match(sort, /sort-control inline-flex[^"]*rounded-full border /);
+  assert.match(css, /#nearby-listings \.sort-control \.sort-control-select \{[^}]*border: 0 !important;[^}]*background: transparent !important;/);
+  assert.match(css, /#nearby-listings \.sort-control \.sort-control-select:focus-visible \{[^}]*outline: 3px solid/);
+});

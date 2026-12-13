@@ -584,3 +584,16 @@ html[data-theme="dark"] .marketplace-listing-grid .marketplace-listing-card [dat
   .marketplace-listing-grid .marketplace-listing-card .premium-service-price span,
   .marketplace-listing-grid .marketplace-listing-card .premium-service-location { font-size: .69rem; }
 }
+
+
+/* The results sort pill owns the resting border, not its nested trigger. */
+#nearby-listings .sort-control .sort-control-select {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#nearby-listings .sort-control .sort-control-select:focus-visible {
+  outline: 3px solid var(--marketplace-control-focus, var(--focus-ring)) !important;
+  outline-offset: 2px;
+}
