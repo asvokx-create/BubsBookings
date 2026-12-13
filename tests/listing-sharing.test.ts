@@ -31,8 +31,9 @@ test("public listings and provider marketing use the same accessible sharing com
   const listing = read("app", "services", "[slug]", "page.tsx");
   const marketing = read("components", "provider-marketing-tools.tsx");
   assert.match(listing, /<ListingShareButton serviceId=/);
-  assert.match(marketing, /<ListingShareButton action="copy"/);
-  assert.match(marketing, /<ListingShareButton serviceId=/);
+  assert.doesNotMatch(listing, /<ListingShareButton[^>]*\bmarketingLink\b/);
+  assert.match(marketing, /<ListingShareButton marketingLink action="copy" serviceId=/);
+  assert.match(marketing, /<ListingShareButton marketingLink serviceId=/);
   assert.match(component, /navigator\.share/);
   assert.match(component, /error\.name === "AbortError"/);
   assert.match(component, /navigator\.clipboard\?\.writeText/);

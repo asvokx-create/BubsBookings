@@ -4,7 +4,8 @@ import type { ProviderActivation } from "@/components/provider-activation-checkl
 import Link from "next/link";
 import { useRef, useState } from "react";
 import QRCode from "react-qr-code";
-import ListingShareButton from "@/components/listing-share-button";
+import { marketingVisitUrl } from "@/lib/listing-share";
+import ListingShareButton, { trackProviderMarketingAction } from "@/components/listing-share-button";
 import ProviderCouponManager from "@/components/provider-coupon-manager";
 import ProviderRecommendationManager from "@/components/provider-recommendation-manager";
 import ProviderCampaignManager from "@/components/provider-campaign-manager";
@@ -37,10 +38,10 @@ export default function ProviderMarketingTools({ services, providerProfile, plan
   const listingPublic = activation?.listings.find((item) => item.id === selected?.id)?.publiclyAvailable === true;
   const profilePublic = providerProfile?.visible && activation?.ageVerificationStatus === "verified" && Boolean(activation?.publicListingCount);
   const privateMessage = activation?.ageVerificationStatus !== "verified" ? "Verify age to activate this link." : "Complete listing activation to activate this link.";
-  const listingUrl = selected ? `${publicSiteUrl}/services/${selected.slug}` : "";
-  const profileUrl = providerProfile ? `${publicSiteUrl}/providers/${providerProfile.slug}` : "";
+  const listingUrl = selected ? marketingVisitUrl(`${publicSiteUrl}/services/${encodeURIComponent(selected.slug)}`, "link") : "";
+  const profileUrl = providerProfile ? marketingVisitUrl(`${publicSiteUrl}/providers/${encodeURIComponent(providerProfile.slug)}`, "link") : "";
 
-  function downloadQr(ref: HTMLDivElement | null, filename: string) {
+  function downloadQr(ref: HTMLDivElement | null, filename: string, target: { serviceId?: string; providerSlug?: string }) {
     if (!ref) return;
     const svg = ref.querySelector("svg");
     if (!svg) return setDownloadError("The QR code could not be downloaded. Please try again.");
@@ -48,14 +49,14 @@ export default function ProviderMarketingTools({ services, providerProfile, plan
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg"); clone.setAttribute("width", "1200"); clone.setAttribute("height", "1200");
     const objectUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
     const image = new Image();
-    image.onload = () => { const canvas = document.createElement("canvas"); canvas.width = 1600; canvas.height = 1600; const context = canvas.getContext("2d"); if (!context) return; context.fillStyle = "#ffffff"; context.fillRect(0, 0, 1600, 1600); context.drawImage(image, 160, 160, 1280, 1280); URL.revokeObjectURL(objectUrl); canvas.toBlob((png) => { if (!png) return; const link = document.createElement("a"); link.href = URL.createObjectURL(png); link.download = filename; link.click(); window.setTimeout(() => URL.revokeObjectURL(link.href), 1000); }, "image/png"); };
+    image.onload = () => { const canvas = document.createElement("canvas"); canvas.width = 1600; canvas.height = 1600; const context = canvas.getContext("2d"); if (!context) return; context.fillStyle = "#ffffff"; context.fillRect(0, 0, 1600, 1600); context.drawImage(image, 160, 160, 1280, 1280); URL.revokeObjectURL(objectUrl); canvas.toBlob((png) => { if (!png) return; const link = document.createElement("a"); link.href = URL.createObjectURL(png); link.download = filename; link.click(); trackProviderMarketingAction(target, "qr_download_requested"); window.setTimeout(() => URL.revokeObjectURL(link.href), 1000); }, "image/png"); };
     image.onerror = () => { URL.revokeObjectURL(objectUrl); setDownloadError("The QR code could not be downloaded. Please try again."); };
     image.src = objectUrl;
   }
 
   function downloadQrCode() {
     if (!listingPublic || !selected || !qrRef.current) return;
-    downloadQr(qrRef.current, `${safeFilename(selected.title)}-bubsbookings-qr.png`);
+    downloadQr(qrRef.current, `${safeFilename(selected.title)}-bubsbookings-qr.png`, { serviceId: selected.id });
   }
 
   if (!services.length) {
@@ -80,7 +81,7 @@ export default function ProviderMarketingTools({ services, providerProfile, plan
     </div>
 
     {providerProfile && !profilePublic && <p role="status" className="mt-7 rounded-2xl bg-white p-5">Your provider profile is private. Complete activation and turn on your public profile before sharing.</p>}
-    {providerProfile && profilePublic && <section className="mt-7 rounded-[2rem] border border-[#183126]/10 bg-white p-6 shadow-[0_8px_32px_rgba(24,49,38,.06)] sm:p-8"><div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center"><div ref={profileQrRef} className="mx-auto h-[164px] w-[164px] rounded-2xl bg-white p-2"><QRCode value={profileUrl} size={148} level="H" bgColor="#ffffff" fgColor="#183126" aria-label={`QR code for ${providerProfile.name} provider profile`} /></div><div><p className="text-xs font-bold uppercase tracking-[.14em] text-[#718078]">Provider profile QR · separate from listing QR codes</p><h2 className="mt-2 text-2xl font-bold">Share your complete provider profile</h2><p className="mt-2 break-all text-sm text-[#687a70]">{profileUrl}</p>{!providerProfile.visible && <p className="mt-2 text-sm font-bold text-[#9b4934]">Your public profile is currently hidden. Turn it on in Public profile before sharing.</p>}<div className="mt-4 flex flex-wrap gap-2"><ListingShareButton providerSlug={providerProfile.slug} title={providerProfile.name} /><button type="button" onClick={() => downloadQr(profileQrRef.current, `${safeFilename(providerProfile.name)}-provider-profile-qr.png`)} className="min-h-11 rounded-full bg-[#183126] px-5 py-2.5 text-sm font-bold text-white">Download profile QR</button><Link href={`/providers/${providerProfile.slug}?preview=owner`} target="_blank" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline underline-offset-4">View my page ↗</Link></div></div></div></section>}
+    {providerProfile && profilePublic && <section className="mt-7 rounded-[2rem] border border-[#183126]/10 bg-white p-6 shadow-[0_8px_32px_rgba(24,49,38,.06)] sm:p-8"><div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center"><div ref={profileQrRef} className="mx-auto h-[164px] w-[164px] rounded-2xl bg-white p-2"><QRCode value={marketingVisitUrl(profileUrl, "qr")} size={148} level="H" bgColor="#ffffff" fgColor="#183126" aria-label={`QR code for ${providerProfile.name} provider profile`} /></div><div><p className="text-xs font-bold uppercase tracking-[.14em] text-[#718078]">Provider profile QR · separate from listing QR codes</p><h2 className="mt-2 text-2xl font-bold">Share your complete provider profile</h2><p className="mt-2 break-all text-sm text-[#687a70]">{profileUrl}</p>{!providerProfile.visible && <p className="mt-2 text-sm font-bold text-[#9b4934]">Your public profile is currently hidden. Turn it on in Public profile before sharing.</p>}<div className="mt-4 flex flex-wrap gap-2"><ListingShareButton marketingLink providerSlug={providerProfile.slug} title={providerProfile.name} /><button type="button" onClick={() => downloadQr(profileQrRef.current, `${safeFilename(providerProfile.name)}-provider-profile-qr.png`, { providerSlug: providerProfile.slug })} className="min-h-11 rounded-full bg-[#183126] px-5 py-2.5 text-sm font-bold text-white">Download profile QR</button><Link href={`/providers/${providerProfile.slug}?preview=owner`} target="_blank" className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline underline-offset-4">View my page ↗</Link></div></div></div></section>}
 
     <div className="mt-8 grid gap-5 xl:grid-cols-[.82fr_1.18fr]">
       <section className="rounded-[2rem] bg-[#183126] p-6 text-white sm:p-8">
@@ -103,8 +104,8 @@ export default function ProviderMarketingTools({ services, providerProfile, plan
           <div className="mt-2 break-all rounded-2xl border border-white/10 bg-[#0f271d] p-4 text-sm text-[#eef5f0]">{listingUrl}</div>
           {!listingPublic && <p role="status" className="mt-3 font-bold">{privateMessage} Copy, Share and QR downloads are unavailable while this listing is private.</p>}
           {listingPublic && <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <ListingShareButton action="copy" serviceId={selected.id} slug={selected.slug} title={selected.title} className="!border-0 !bg-[#eee25a] !text-[#183126] hover:!bg-[#f7ed74]" />
-            <ListingShareButton serviceId={selected.id} slug={selected.slug} title={selected.title} description={`Check out ${selected.title} by ${selected.businessName} on BubsBookings.`} className="!border-white/20 !bg-transparent !text-white hover:!border-white/40 hover:!bg-white/10" />
+            <ListingShareButton marketingLink action="copy" serviceId={selected.id} slug={selected.slug} title={selected.title} className="!border-0 !bg-[#eee25a] !text-[#183126] hover:!bg-[#f7ed74]" />
+            <ListingShareButton marketingLink serviceId={selected.id} slug={selected.slug} title={selected.title} description={`Check out ${selected.title} by ${selected.businessName} on BubsBookings.`} className="!border-white/20 !bg-transparent !text-white hover:!border-white/40 hover:!bg-white/10" />
           </div>}
           {listingPublic && <Link href={`/services/${selected.slug}`} target="_blank" className="mt-4 inline-flex text-sm font-bold text-[#eee25a] underline decoration-[#eee25a]/60 underline-offset-4">Preview public listing ↗</Link>}
           <div className="mt-5 grid grid-cols-2 gap-2 text-center text-xs"><div className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="text-lg font-bold text-white">{selected.viewCount.toLocaleString()}</p><p className="mt-1 text-[#c2d0c8]">public views</p></div><div className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="text-lg font-bold text-white">{selected.completedBookingCount.toLocaleString()}</p><p className="mt-1 text-[#c2d0c8]">completed bookings</p></div></div>
@@ -115,7 +116,7 @@ export default function ProviderMarketingTools({ services, providerProfile, plan
         <div className="grid gap-7 md:grid-cols-[auto_1fr] md:items-center">
           <div className="mx-auto rounded-[1.75rem] border border-[#183126]/10 bg-white p-5 shadow-[0_8px_28px_rgba(24,49,38,.08)]">
             <div ref={qrRef} className="h-[220px] w-[220px] bg-white p-1">
-              <QRCode value={listingUrl} size={212} level="H" bgColor="#ffffff" fgColor="#183126" aria-label={`QR code for ${selected.title}`} />
+              <QRCode value={marketingVisitUrl(listingUrl, "qr")} size={212} level="H" bgColor="#ffffff" fgColor="#183126" aria-label={`QR code for ${selected.title}`} />
             </div>
           </div>
           <div>

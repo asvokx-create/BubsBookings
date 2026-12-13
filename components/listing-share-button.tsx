@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import UiIcon from "@/components/ui-icon";
-import { canonicalListingUrl, listingShareDestinations, listingShareText, type ListingShareMethod } from "@/lib/listing-share";
+import { canonicalListingUrl, marketingVisitUrl, listingShareDestinations, listingShareText, type ListingShareMethod } from "@/lib/listing-share";
 import { analyticsAllowed } from "@/components/analytics-consent";
 
 type ListingShareButtonProps = {
@@ -14,6 +14,7 @@ type ListingShareButtonProps = {
   description?: string;
   action?: "share" | "copy";
   className?: string;
+  marketingLink?: boolean;
 };
 
 const eventByMethod: Record<ListingShareMethod, string> = {
@@ -47,6 +48,16 @@ function trackShare(target: { serviceId?: string; providerSlug?: string }, metho
   }).catch(() => undefined);
 }
 
+export function trackProviderMarketingAction(target: { serviceId?: string; providerSlug?: string }, action: "copy_link" | "share_initiated" | "qr_download_requested") {
+  if (!analyticsAllowed() || Boolean(target.serviceId) === Boolean(target.providerSlug)) return;
+  void fetch("/api/analytics", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventName: "provider_marketing_action", metadata: { serviceId: target.serviceId, providerSlug: target.providerSlug, action } }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 async function copyText(value: string) {
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(value);
@@ -66,14 +77,15 @@ async function copyText(value: string) {
   }
 }
 
-export default function ListingShareButton({ serviceId, slug, providerSlug, title, description, action = "share", className = "" }: ListingShareButtonProps) {
+export default function ListingShareButton({ serviceId, slug, providerSlug, title, description, action = "share", className = "", marketingLink = false }: ListingShareButtonProps) {
   const [open, setOpen] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const manualLinkRef = useRef<HTMLInputElement>(null);
   const copyTimer = useRef<number | undefined>(undefined);
-  const url = providerSlug ? `https://bubsbookings.com/providers/${encodeURIComponent(providerSlug)}` : canonicalListingUrl(slug ?? "");
+  const canonicalUrl = providerSlug ? `https://bubsbookings.com/providers/${encodeURIComponent(providerSlug)}` : canonicalListingUrl(slug ?? "");
+  const url = marketingLink ? marketingVisitUrl(canonicalUrl, "link") : canonicalUrl;
   const text = description?.trim() || listingShareText(title);
   const destinations = providerSlug ? {
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
@@ -81,7 +93,7 @@ export default function ListingShareButton({ serviceId, slug, providerSlug, titl
     whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
     email: `mailto:?subject=${encodeURIComponent(`${title} on BubsBookings`)}&body=${encodeURIComponent(`${text}\n\n${url}`)}`,
-  } : listingShareDestinations(title, slug ?? "");
+  } : listingShareDestinations(title, slug ?? "", url);
 
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
@@ -126,6 +138,7 @@ export default function ListingShareButton({ serviceId, slug, providerSlug, titl
     setCopyState(copied ? "copied" : "manual");
     if (copied) {
       trackShare({ serviceId, providerSlug }, "copy_link");
+      if (marketingLink) trackProviderMarketingAction({ serviceId, providerSlug }, "copy_link");
       copyTimer.current = window.setTimeout(() => setCopyState("idle"), 2400);
     } else {
       setOpen(true);
@@ -143,6 +156,7 @@ export default function ListingShareButton({ serviceId, slug, providerSlug, titl
       try {
         await navigator.share({ title: `${title} | BubsBookings`, text, url });
         trackShare({ serviceId, providerSlug }, "native");
+        if (marketingLink) trackProviderMarketingAction({ serviceId, providerSlug }, "share_initiated");
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -153,6 +167,7 @@ export default function ListingShareButton({ serviceId, slug, providerSlug, titl
 
   function record(method: Exclude<ListingShareMethod, "opened" | "native" | "copy_link">) {
     trackShare({ serviceId, providerSlug }, method);
+    if (marketingLink) trackProviderMarketingAction({ serviceId, providerSlug }, "share_initiated");
   }
 
   const triggerLabel = action === "copy" ? (copyState === "copied" ? "Link copied ✓" : "Copy link") : "Share";
@@ -165,7 +180,7 @@ export default function ListingShareButton({ serviceId, slug, providerSlug, titl
         </header>
 
         <button type="button" onClick={copyLink} className="listing-share-copy mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#eee25a] px-5 py-3 text-sm font-bold text-[#183126] transition hover:bg-[#f6ea69] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6b8d77]/40"><span aria-hidden="true">⧉</span>{copyState === "copied" ? "Link copied ✓" : "Copy link"}</button>
-        <p aria-live="polite" role="status" className="mt-2 min-h-5 text-center text-xs font-semibold text-[#5f7168]">{copyState === "copied" ? `The canonical ${providerSlug ? "provider" : "listing"} link is ready to paste.` : copyState === "manual" ? "Copy was unavailable. Select the link below." : ""}</p>
+        <p aria-live="polite" role="status" className="mt-2 min-h-5 text-center text-xs font-semibold text-[#5f7168]">{copyState === "copied" ? `The ${providerSlug ? "provider" : "listing"} link is ready to paste.` : copyState === "manual" ? "Copy was unavailable. Select the link below." : ""}</p>
         {copyState === "manual" && <input ref={manualLinkRef} readOnly value={url} onFocus={(event) => event.currentTarget.select()} aria-label={`${providerSlug ? "Provider" : "Listing"} link`} className="listing-share-url mt-1 w-full rounded-xl border border-[#183126]/15 bg-white px-3 py-3 text-sm" />}
 
         <p className="mt-4 text-xs font-bold uppercase tracking-[.13em] text-[#718078]">Share with</p>

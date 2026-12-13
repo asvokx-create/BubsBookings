@@ -49,9 +49,9 @@ test("the account header collapses its wordmark before controls overflow at 320p
 
 test("provider promotion uses the canonical listing share and QR infrastructure", () => {
   const marketing = read("components", "provider-marketing-tools.tsx");
-  assert.match(marketing, /<ListingShareButton action="copy"/);
-  assert.match(marketing, /<ListingShareButton serviceId=/);
-  assert.match(marketing, /<QRCode value=\{listingUrl\}/);
+  assert.match(marketing, /<ListingShareButton marketingLink action="copy" serviceId=/);
+  assert.match(marketing, /<ListingShareButton marketingLink serviceId=/);
+  assert.match(marketing, /<QRCode value=\{marketingVisitUrl\(listingUrl, "qr"\)\}/);
   assert.match(marketing, /Instagram bio, website, Facebook page, texts, or business cards|business cards/);
   assert.doesNotMatch(marketing, /[?&]ref=/);
 });
