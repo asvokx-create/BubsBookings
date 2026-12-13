@@ -11,8 +11,19 @@ export function listingShareText(title: string) {
   return `Check out ${title} on BubsBookings.`;
 }
 
-export function listingShareDestinations(title: string, slug: string) {
-  const url = canonicalListingUrl(slug);
+export type MarketingVisitSource = "qr" | "link";
+
+export function marketingVisitUrl(url: string, source: MarketingVisitSource) {
+  const result = new URL(url);
+  result.searchParams.set("bb_share", source);
+  return result.toString();
+}
+
+export function normalizeMarketingVisitSource(value: unknown): MarketingVisitSource | null {
+  return value === "qr" || value === "link" ? value : null;
+}
+
+export function listingShareDestinations(title: string, slug: string, url = canonicalListingUrl(slug)) {
   const text = listingShareText(title);
   return {
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,

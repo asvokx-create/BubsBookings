@@ -7,6 +7,7 @@ import BackButton from "@/components/back-button";
 import BrandLockup from "@/components/brand-lockup";
 import ContactProviderLink from "@/components/contact-provider-link";
 import ListingShareButton from "@/components/listing-share-button";
+import { normalizeMarketingVisitSource } from "@/lib/listing-share";
 import MobileSiteNav from "@/components/mobile-site-nav";
 import ProfileAvatar from "@/components/profile-avatar";
 import ServiceCategoryIcon from "@/components/service-category-icon";
@@ -53,7 +54,11 @@ export default async function ProviderProfilePage({ params, searchParams }: Page
     }
   }
   if (!provider) notFound();
-  if (slug !== provider.publicSlug) permanentRedirect(`/providers/${provider.publicSlug}${isOwnerPreview ? "?preview=owner" : ""}`);
+  if (slug !== provider.publicSlug) {
+    const marketingSource = normalizeMarketingVisitSource(query.bb_share);
+    const suffix = query.preview === "owner" ? "?preview=owner" : marketingSource ? `?bb_share=${marketingSource}` : "";
+    permanentRedirect(`/providers/${provider.publicSlug}${suffix}`);
+  }
   const businessDisplay = providerBusinessDisplay(provider.businessName, provider.services);
   const featured = provider.services[0];
   const heroImage = businessDisplay.isMultiBusiness ? undefined : provider.portfolio[0]?.url || featured?.imageUrls[0];

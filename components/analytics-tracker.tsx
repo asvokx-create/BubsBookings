@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { normalizeMarketingVisitSource } from "@/lib/listing-share";
 import { usePathname } from "next/navigation";
 import { useAnalyticsConsent } from "@/components/analytics-consent";
 
@@ -20,11 +21,13 @@ export default function AnalyticsTracker() {
     const path = pathname;
     const serviceMatch = pathname.match(/^\/services\/([^/]+)$/);
     const providerMatch = pathname.match(/^\/(providers|companies)\/([^/]+)$/);
+    const query = new URLSearchParams(window.location.search);
+    const marketingSource = query.get("preview") === "owner" ? null : normalizeMarketingVisitSource(query.get("bb_share"));
     const eventName = serviceMatch ? "service_view" : providerMatch ? "provider_profile_view" : "page_view";
     void fetch("/api/analytics", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eventName, anonymousId, path, metadata: serviceMatch ? { slug: serviceMatch[1] } : providerMatch ? { kind: providerMatch[1], slug: providerMatch[2] } : {} }),
+      body: JSON.stringify({ eventName, anonymousId, path, metadata: serviceMatch ? { slug: serviceMatch[1], marketingSource } : providerMatch ? { kind: providerMatch[1], slug: providerMatch[2], marketingSource } : {} }),
       keepalive: true,
     });
   }, [consent, pathname]);
