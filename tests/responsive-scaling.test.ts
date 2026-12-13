@@ -136,10 +136,10 @@ test("narrow marketplace controls preserve readable text and stack before they c
   assert.match(home, /home-search-input flex min-w-0 flex-1/);
   assert.match(css, /@media \(max-width: 360px\)[\s\S]*?\.home-search-input[\s\S]*?padding-inline: \.75rem/);
   assert.match(css, /main > header a[\s\S]*?min-height: 2\.75rem/);
-  assert.match(services, /<ServiceFiltersMenu initiallyOpen=\{showFilters\}>/);
+  assert.match(services, /<ServiceFiltersMenu initiallyOpen=\{showFilters\} trigger=\{/);
   assert.match(services, /grid-cols-1 gap-2 min-\[400px\]:grid-cols-2 sm:grid-cols-3/);
   assert.match(filters, /aria-label="Close filters"/);
-  assert.match(filters, /group-open:grid sm:group-open:hidden/);
+  assert.match(filters, /group-open:flex sm:group-open:hidden/);
   assert.match(services, /flex min-w-0 items-center gap-2 rounded-xl/);
   assert.match(services, /<div className="ml-auto"><SortSelect/);
   assert.match(sort, /sort-control inline-flex min-h-11 max-w-full/);
@@ -155,4 +155,16 @@ test("the reusable support action keeps card spacing and a full touch target", (
 
   assert.match(supportButton, /inline-flex min-h-11 items-center justify-center/);
   assert.match(account, /ContactSupportButton className="mt-4/);
+});
+
+
+test("phone filter sheet is viewport anchored with its close action inside", () => {
+  const filters = read("components", "service-filters-menu.tsx");
+  const css = read("app", "home-marketplace-preview.css");
+  assert.match(css, /\.home-v2 #nearby-listings \{[^}]*animation: none;/);
+  assert.match(css, /#nearby-listings details > \.marketplace-filters-panel \{[^}]*position: fixed;[^}]*100dvh/);
+  assert.match(css, /#nearby-listings details:not\(\[open\]\) > \.marketplace-filters-panel \{[^}]*display: none;/);
+  assert.match(filters, /className="marketplace-filters-panel"[\s\S]*?aria-label="Close filters"[\s\S]*?className="marketplace-filters-scroll/);
+  assert.match(filters, /\.getElementById\(trigger\.getAttribute\("aria-controls"\)/);
+  assert.match(filters, /\.focus\(\{ preventScroll: true \}\)/);
 });
