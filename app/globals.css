@@ -2757,12 +2757,12 @@ html[data-theme="dark"] .public-site-search:hover { background: #29352f; }
 
 .premium-home-header .home-header-account a[href="/login"] { color: white !important; }
 .premium-home-header .home-header-account a[href="/signup"] { background: var(--premium-accent) !important; color: #102d22 !important; }
-.premium-home-header .home-header-account a[href="/account"] {
+.premium-home-header .home-header-account .account-nav-trigger {
   border-color: rgba(255, 255, 255, .25) !important;
   background: rgba(255, 255, 255, .1) !important;
   color: white !important;
 }
-.premium-home-header .home-header-account a[href="/account"] [role="img"] {
+.premium-home-header .home-header-account .account-nav-trigger [role="img"] {
   border: 1px solid rgba(255, 255, 255, .18);
   background-color: rgba(20, 58, 44, .92);
   color: white;

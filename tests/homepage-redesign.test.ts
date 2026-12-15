@@ -80,12 +80,26 @@ test("homepage header keeps its first server and client render stable", () => {
   assert.match(brandMark, /loading=\{priority \? "eager" : "lazy"\}/);
 });
 
+test("the shared signed-in account control discloses customer then provider without changing roles", () => {
+  const account = read("components", "account-nav.tsx");
+  const menu = account.slice(account.indexOf("function AccountDropdown"), account.indexOf("export default function AccountNav"));
+  assert.match(menu, /aria-label="My account"\s+aria-expanded=\{open\}\s+aria-controls=\{panelId\}/);
+  assert.match(menu, /<nav\s+id=\{panelId\}[\s\S]*hidden=\{!open\}/);
+  assert.deepEqual([...menu.matchAll(/<Link href="([^"]+)"[^>]*[\s\S]*?\/>\s*([^<]+)\s*<\/Link>/g)].map(([, href, label]) => [href, label.trim()]), [
+    ["/account", "Customer account"],
+    ["/provider/dashboard", "Provider account"],
+  ]);
+  assert.doesNotMatch(menu, /fetch\(|authClient\.|setRole/);
+  assert.match(account, /if \(session\)[\s\S]*<AccountDropdown/);
+  assert.match(read("components", "provider-dashboard.tsx"), /providerLoaded && !provider[\s\S]*href="\/providers\/join"/);
+});
+
 test("signed-in homepage notification control has explicit hero contrast", () => {
   const bell = read("components", "notification-bell.tsx");
   const css = read("app", "globals.css");
   assert.match(bell, /notification-bell-trigger/);
   assert.match(css, /\.premium-home-header \.home-header-account \.notification-bell-trigger \{[\s\S]*?background: rgba\(8, 29, 22, \.66\) !important;[\s\S]*?color: white !important;/);
-  assert.match(css, /\.premium-home-header \.home-header-account a\[href="\/account"\] \[role="img"\] \{[\s\S]*?background-color: rgba\(20, 58, 44, \.92\);[\s\S]*?color: white;/);
+  assert.match(css, /\.premium-home-header \.home-header-account \.account-nav-trigger \[role="img"\] \{[\s\S]*?background-color: rgba\(20, 58, 44, \.92\);[\s\S]*?color: white;/);
   assert.match(css, /\.notification-bell-trigger:hover \{[\s\S]*?background: var\(--premium-accent\) !important;[\s\S]*?color: #102d22 !important;/);
 });
 
