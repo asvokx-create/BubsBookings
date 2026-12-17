@@ -1,42 +1,118 @@
 "use client";
 
-import BrandLockup from "@/components/brand-lockup";
-
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import BrandLockup from "@/components/brand-lockup";
 import UiIcon from "@/components/ui-icon";
+import { authClient } from "@/lib/auth-client";
+import styles from "./two-factor.module.css";
+
+const digits = 6;
+const retryMessage = "That code did not work. Please try again.";
 
 export default function TwoFactorForm() {
   const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const submission = useRef(false);
   const [mode, setMode] = useState<"authenticator" | "backup">("authenticator");
   const [code, setCode] = useState("");
-  const [trustDevice, setTrustDevice] = useState(true);
+  const [slot, setSlot] = useState(0);
+  const [trustDevice, setTrustDevice] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const authenticator = mode === "authenticator";
+  const ready = authenticator ? code.length === digits : code.trim().length > 0;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready || submission.current) return;
+    submission.current = true;
     setError("");
     setLoading(true);
-    const result = mode === "authenticator"
-      ? await authClient.twoFactor.verifyTotp({ code: code.replace(/\s/g, ""), trustDevice })
-      : await authClient.twoFactor.verifyBackupCode({ code: code.trim(), trustDevice, disableSession: false });
-    setLoading(false);
-    if (result.error) {
-      setError(result.error.message ?? "That code did not work. Please try again.");
-      return;
+    let verified = false;
+    try {
+      const result = authenticator
+        ? await authClient.twoFactor.verifyTotp({ code, trustDevice })
+        : await authClient.twoFactor.verifyBackupCode({ code: code.trim(), trustDevice, disableSession: false });
+      if (result.error) {
+        setError(result.error.message ?? retryMessage);
+        return;
+      }
+      const redirectTo = sessionStorage.getItem("bookme-post-login-redirect") || "/account";
+      sessionStorage.removeItem("bookme-post-login-redirect");
+      router.push(redirectTo);
+      router.refresh();
+      verified = true;
+    } catch {
+      setError(retryMessage);
+    } finally {
+      if (!verified) {
+        submission.current = false;
+        setLoading(false);
+      }
     }
-    const redirectTo = sessionStorage.getItem("bookme-post-login-redirect") || "/account";
-    sessionStorage.removeItem("bookme-post-login-redirect");
-    router.push(redirectTo);
-    router.refresh();
   }
 
-  const inputClass = "w-full rounded-2xl border border-[#183126]/15 bg-[#faf9f5] px-4 py-3.5 text-center text-lg font-bold tracking-[.2em] outline-none transition focus:border-[#4d725d] focus:ring-2 focus:ring-[#4d725d]/10";
-
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f8f7f3] px-5 py-8 text-[#183126]"><div className="w-full max-w-md rounded-[2rem] border border-[#183126]/10 bg-white p-7 text-center shadow-[0_12px_36px_rgba(24,49,38,.1)] sm:p-9"><Link href="/" className="inline-flex items-center gap-2.5 text-xl font-bold"><BrandLockup /></Link><span className="mx-auto mt-7 grid h-14 w-14 place-items-center rounded-2xl bg-[#e6eedf]"><UiIcon name="lock" className="h-6 w-6" /></span><h1 className="mt-3 text-3xl font-bold tracking-tight">Verify it&apos;s you</h1><p className="mt-3 text-sm leading-6 text-[#718078]">{mode === "authenticator" ? "Enter the six-digit code from your authenticator app." : "Enter one of the backup codes you saved."}</p><form onSubmit={submit} className="mt-7"><label htmlFor="two-factor-code" className="sr-only">{mode === "authenticator" ? "Six-digit authenticator code" : "Backup code"}</label><input id="two-factor-code" required autoFocus inputMode={mode === "authenticator" ? "numeric" : "text"} autoComplete="one-time-code" maxLength={mode === "authenticator" ? 6 : 32} value={code} onChange={(event) => setCode(mode === "authenticator" ? event.target.value.replace(/\D/g, "") : event.target.value)} placeholder={mode === "authenticator" ? "123456" : "Backup code"} className={inputClass} />{error && <p role="alert" className="mt-4 rounded-xl bg-[#fff1e8] px-3 py-2.5 text-xs font-semibold text-[#9a4e25]">{error}</p>}<label className="mt-4 flex cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[#faf9f5] px-4 py-3"><input type="checkbox" checked={trustDevice} onChange={(event) => setTrustDevice(event.target.checked)} className="h-4 w-4 accent-[#183126]" /><span className="text-sm font-semibold">Trust this device for 30 days</span></label><button disabled={loading || !code.trim()} className="mt-4 w-full rounded-full bg-[#eee25a] px-6 py-4 font-bold transition hover:bg-[#f5ea6b] disabled:opacity-50">{loading ? "Verifying…" : "Verify and sign in"}</button></form><button onClick={() => { setMode(mode === "authenticator" ? "backup" : "authenticator"); setCode(""); setError(""); }} className="mt-6 rounded-full px-3 py-2 text-sm font-bold underline decoration-[#c8bc43] decoration-2 underline-offset-4 transition hover:bg-[#eee25a]">{mode === "authenticator" ? "Use a backup code" : "Use authenticator code"}</button></div></main>
+    <main className={styles.screen}>
+      <section className={styles.card} aria-labelledby="two-factor-heading">
+        <Link href="/" className={styles.brand}><BrandLockup /></Link>
+        <span className={styles.badge} aria-hidden="true"><UiIcon name="lock" className={styles.lock} /></span>
+        <h1 id="two-factor-heading">Verify it’s you</h1>
+        <p id="two-factor-instructions" className={styles.instructions}>
+          {authenticator ? "Enter the 6-digit code from your authenticator app." : "Enter one of the backup codes you saved."}
+        </p>
+        <form onSubmit={submit} className={styles.form}>
+          <label htmlFor="two-factor-code" className="sr-only">{authenticator ? "Six-digit authenticator code" : "Backup code"}</label>
+          <div className={authenticator ? styles.segmented : undefined}>
+            {authenticator && <div className={styles.cells} aria-hidden="true">
+              {Array.from({ length: digits }, (_, i) => <span key={i} data-current={i === Math.min(slot, digits - 1)}>{code[i] ?? ""}</span>)}
+            </div>}
+            <input
+              ref={input}
+              id="two-factor-code"
+              required
+              autoFocus
+              inputMode={authenticator ? "numeric" : "text"}
+              autoComplete={authenticator ? "one-time-code" : "off"}
+              pattern={authenticator ? "[0-9]{6}" : undefined}
+              maxLength={authenticator ? undefined : 32}
+              value={code}
+              readOnly={loading}
+              aria-describedby={error ? "two-factor-instructions two-factor-error" : "two-factor-instructions"}
+              aria-invalid={error ? true : undefined}
+              onSelect={(event) => { if (authenticator) setSlot(event.currentTarget.selectionStart ?? code.length); }}
+              onChange={(event) => {
+                const field = event.currentTarget;
+                if (!authenticator) { setCode(field.value); return; }
+                const value = field.value.replace(/\D/g, "").slice(0, digits);
+                setSlot(Math.min(value.length, (field.value.slice(0, field.selectionStart ?? field.value.length).replace(/\D/g, "")).length));
+                setCode(value);
+              }}
+              placeholder={authenticator ? undefined : "Backup code"}
+              className={authenticator ? styles.digitInput : styles.backupInput}
+            />
+          </div>
+          {error && <p id="two-factor-error" role="alert" className={styles.error}>{error}</p>}
+          <label className={styles.trust}>
+            <input type="checkbox" checked={trustDevice} disabled={loading} onChange={(event) => setTrustDevice(event.target.checked)} />
+            <span>Trust this device for 30 days</span>
+          </label>
+          <button type="submit" disabled={loading || !ready} className={styles.verify}>
+            {loading ? "Verifying…" : "Verify and sign in"}{!loading && <UiIcon name="arrow-right" className={styles.arrow} />}
+          </button>
+        </form>
+        <button type="button" className={styles.switch} disabled={loading} onClick={() => {
+          setMode(authenticator ? "backup" : "authenticator");
+          setCode("");
+          setSlot(0);
+          setError("");
+          input.current?.focus();
+        }}>
+          {authenticator ? "Use a backup code" : "Use authenticator code"}
+        </button>
+      </section>
+    </main>
   );
 }
