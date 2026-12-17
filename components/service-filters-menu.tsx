@@ -22,14 +22,38 @@ export default function ServiceFiltersMenu({
   }
 
   useEffect(() => {
+    // A finger touching the page beside the panel may be starting a scroll.
+    // Only dismiss for a completed outside tap; native pans send pointercancel.
+    const tapSlop = 10;
+    let outsideTouch: { id: number; x: number; y: number } | null = null;
+
     function closeWhenClickingOutside(event: PointerEvent) {
+      outsideTouch = null;
       const details = detailsRef.current;
       const target = event.target;
       if (!details?.open || !(target instanceof Node) || details.contains(target)) return;
       // CustomSelect menus live in a portal. A choice in one of our lists is not an outside tap.
       const owningList = Array.from(details.querySelectorAll<HTMLElement>('[role="combobox"][aria-expanded="true"][aria-controls]'))
         .some((trigger) => document.getElementById(trigger.getAttribute("aria-controls") ?? "")?.contains(target));
-      if (!owningList) details.open = false;
+      if (owningList) return;
+      if (event.pointerType !== "touch") {
+        details.open = false;
+      } else if (event.isPrimary) {
+        outsideTouch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      }
+    }
+
+    function trackOutsideTouch(event: PointerEvent) {
+      if (!outsideTouch || outsideTouch.id !== event.pointerId) return;
+      if (event.type === "pointercancel" || Math.hypot(event.clientX - outsideTouch.x, event.clientY - outsideTouch.y) > tapSlop) {
+        outsideTouch = null;
+        return;
+      }
+      if (event.type === "pointerup") {
+        outsideTouch = null;
+        const details = detailsRef.current;
+        if (details?.open && event.target instanceof Node && !details.contains(event.target)) details.open = false;
+      }
     }
 
     function closeWithEscape(event: KeyboardEvent) {
@@ -38,9 +62,15 @@ export default function ServiceFiltersMenu({
     }
 
     document.addEventListener("pointerdown", closeWhenClickingOutside);
+    document.addEventListener("pointermove", trackOutsideTouch, { passive: true });
+    document.addEventListener("pointercancel", trackOutsideTouch);
+    document.addEventListener("pointerup", trackOutsideTouch);
     document.addEventListener("keydown", closeWithEscape);
     return () => {
       document.removeEventListener("pointerdown", closeWhenClickingOutside);
+      document.removeEventListener("pointermove", trackOutsideTouch);
+      document.removeEventListener("pointercancel", trackOutsideTouch);
+      document.removeEventListener("pointerup", trackOutsideTouch);
       document.removeEventListener("keydown", closeWithEscape);
     };
   }, []);

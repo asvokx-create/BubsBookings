@@ -39,12 +39,12 @@ html[data-theme="dark"] .home-v2 {
 .home-v2 .premium-header-logo .brand-mark { box-shadow: none; }
 .home-v2 .premium-desktop-nav a { color: var(--v2-ink); font-size: 1rem; font-weight: 500; }
 .home-v2 .premium-desktop-nav a::after { background: var(--v2-focus); }
-.home-v2 .premium-home-header .home-header-account :is(a[href="/login"], a[href="/account"], a[href="/account/projects"], .notification-bell-trigger) {
+.home-v2 .premium-home-header .home-header-account :is(a[href="/login"], .account-nav-trigger, a[href="/account/projects"], .notification-bell-trigger) {
   color: var(--v2-ink) !important;
   background: var(--v2-paper) !important;
   box-shadow: none;
 }
-.home-v2 .premium-home-header .home-header-account :is(a[href="/login"], a[href="/account"], a[href="/account/projects"], .notification-bell-trigger):hover {
+.home-v2 .premium-home-header .home-header-account :is(a[href="/login"], .account-nav-trigger, a[href="/account/projects"], .notification-bell-trigger):hover {
   background: var(--v2-hover) !important;
   color: var(--v2-ink) !important;
 }
