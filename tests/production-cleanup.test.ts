@@ -44,7 +44,9 @@ test("public Terms headings and anchors are sequential and semantic", () => {
 
 test("the account header collapses its wordmark before controls overflow at 320px", () => {
   const account = read("app", "account", "page.tsx");
-  assert.match(account, /<BrandLockup compact markOnlyOnMobile \/>/);
+  const accountHeader = read("app", "account", "customer-account-navigation.tsx");
+  assert.match(account, /<CustomerAccountHeader/);
+  assert.match(accountHeader, /<BrandLockup compact markOnlyOnMobile \/>/);
 });
 
 test("provider promotion uses the canonical listing share and QR infrastructure", () => {

@@ -1,0 +1,94 @@
+.screen {
+  --canvas: #f4f1ea;
+  --surface: #fff;
+  --ink: #102e24;
+  --muted: #32483d;
+  --line: #cfd4cf;
+  --badge: #def0de;
+  --ring: #cbeacb;
+  --focus: #19513a;
+  --action: #133f30;
+  --action-hover: #1a503d;
+  --error-bg: #fff0e9;
+  --error-ink: #8c3f1e;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: clamp(.8rem, 3vw, 2rem);
+  background: var(--canvas);
+  color: var(--ink);
+}
+:global(html[data-theme="dark"]) .screen {
+  --canvas: #101a15;
+  --surface: #18251f;
+  --ink: #edf7ee;
+  --muted: #c4d3c8;
+  --line: #5e7467;
+  --badge: #294636;
+  --ring: #315843;
+  --focus: #9fdfb1;
+  --action: #21563e;
+  --action-hover: #296b4c;
+  --error-bg: #452b22;
+  --error-ink: #ffccb5;
+}
+.card {
+  width: 100%;
+  max-width: 41rem;
+  border: 1px solid var(--line);
+  border-radius: clamp(1.15rem, 3vw, 2rem);
+  padding: clamp(1.35rem, 4.3vw, 3.35rem);
+  background: var(--surface);
+  box-shadow: 0 12px 36px #1831260c;
+  text-align: center;
+}
+.brand { display: inline-flex; border-radius: .5rem; }
+.badge {
+  display: grid;
+  width: clamp(3.8rem, 7vw, 5.75rem);
+  aspect-ratio: 1;
+  margin: clamp(1.1rem, 3vw, 1.9rem) auto 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--badge);
+}
+.lock { width: 52%; height: 52%; }
+.card h1 { margin: .9rem 0 0; font-size: clamp(1.95rem, 4vw, 3.1rem); line-height: 1.12; font-weight: 760; letter-spacing: -.035em; }
+.instructions { max-width: 25rem; margin: .8rem auto 0; color: var(--muted); font-size: clamp(1rem, 2.5vw, 1.55rem); line-height: 1.46; }
+.form { margin-top: clamp(1.1rem, 3vw, 1.7rem); }
+.segmented { position: relative; }
+.cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.3rem, 1.2vw, .85rem); }
+.cells span { min-width: 0; height: clamp(2.9rem, 6.2vw, 4.8rem); display: grid; place-items: center; border-radius: clamp(.55rem, 1.5vw, 1rem); border: 1px solid var(--line); font-size: clamp(1.25rem, 4vw, 2rem); font-weight: 650; }
+.segmented:focus-within .cells span[data-current="true"] { border-color: var(--focus); box-shadow: 0 0 0 .25rem var(--ring); }
+.segmented:focus-within .cells span[data-current="true"]:empty::before { content: ""; height: 52%; width: 2px; background: var(--ink); }
+.digitInput { position: absolute; inset: 0; width: 100%; border: 0; outline: none; color: transparent; caret-color: transparent; background: transparent; font-size: 16px; }
+.backupInput { width: 100%; padding: .9rem; border: 1px solid var(--line); border-radius: .9rem; color: var(--ink); background: var(--surface); font-size: 1rem; }
+.backupInput::placeholder { color: var(--muted); }
+.error { margin-top: .9rem; border-radius: .7rem; padding: .65rem .85rem; background: var(--error-bg); color: var(--error-ink); text-align: start; }
+.trust { display: flex; gap: .8rem; align-items: center; min-height: 44px; margin-top: clamp(.85rem, 2vw, 1.45rem); text-align: start; font-size: clamp(.98rem, 2vw, 1.25rem); cursor: pointer; }
+.trust input { width: 1.35rem; height: 1.35rem; flex: 0 0 auto; accent-color: var(--focus); }
+.verify { display: flex; width: 100%; min-height: clamp(3.25rem, 6vw, 4.75rem); justify-content: center; align-items: center; gap: .7rem; margin-top: .85rem; border-radius: 1rem; background: var(--action); color: #fff; font-size: clamp(1.05rem, 2.3vw, 1.55rem); font-weight: 700; }
+.verify:not(:disabled):hover { background: var(--action-hover); }
+.verify:disabled { opacity: .82; cursor: not-allowed; }
+.arrow { height: 1.2em; width: 1.2em; }
+.switch { min-height: 44px; margin-top: clamp(1rem, 2.6vw, 1.9rem); padding: .35rem .55rem; border-radius: .55rem; color: var(--ink); font-size: clamp(.98rem, 2vw, 1.28rem); text-decoration: underline; text-underline-offset: .22em; }
+.switch:disabled { opacity: .65; }
+.card :is(.brand, .backupInput, .trust input, .verify, .switch):focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+/* The single native field sits above the visual cells. Override the global
+   control skin so only the active cell draws a focus ring. */
+.screen .segmented .digitInput {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.screen .segmented .digitInput::selection { background: transparent; color: transparent; }
+@media (min-width: 640px) {
+  .card { padding-top: 2.25rem; }
+  .brand [role="img"] > span[aria-hidden="true"] { width: 3.5rem; height: 3.5rem; }
+  .brand :global(.brand-wordmark-text) { font-size: 2rem; }
+}

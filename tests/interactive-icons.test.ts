@@ -37,9 +37,16 @@ test("reusable icon controls do not depend on Unicode font glyphs", () => {
 
 test("customer and provider navigation use semantic SVG icon names", () => {
   const customer = read("app/account/page.tsx");
-  for (const name of ["opportunities", "calendar", "card", "settings", "mail", "plus"]) {
+  for (const name of ["mail", "plus"]) {
     assert.match(customer, new RegExp(`name="${name}"`));
   }
+
+  const navigation = read("app/account/customer-account-navigation.tsx");
+  assert.match(navigation, /name="bookings"/);
+  for (const [path, name] of [["requests", "opportunities"], ["calendar", "calendar"], ["payments", "card"], ["settings", "settings"], ["messages", "messages"]]) {
+    assert.match(navigation, new RegExp(`\\["/account/${path}", "[^"]+", "${name}"\\]`));
+  }
+  assert.match(navigation, /<UiIcon name=\{icon\}/);
 
   const provider = read("components/provider-dashboard-icon.tsx");
   assert.match(provider, /UiIcon/);

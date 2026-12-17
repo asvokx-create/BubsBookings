@@ -15,7 +15,11 @@ test("the account navigation API derives affiliate access from protected account
 test("partner shortcuts appear only for approved Partner accounts, while administration stays in Admin",()=>{
   const account=read("components","account-nav.tsx");
   const mobile=read("components","mobile-site-nav.tsx");
-  const customerAccount=read("app","account","page.tsx");
+  const home=read("app","account","page.tsx");
+  const customerAccount=read("app","account","customer-account-navigation.tsx");
+  assert.match(home,/CustomerAccountNavigation isAffiliate=\{isAffiliate\}/);
+  assert.match(home,/fetch\("\/api\/account\/navigation"/);
+  assert.doesNotMatch(home,/href="\/admin\/affiliates"/);
   assert.match(account,/affiliateAccess\.isAffiliate/);
   assert.match(account,/href="\/affiliate"/);
   assert.match(account,/Partner dashboard/);

@@ -11,7 +11,8 @@ test("customer projects use the new header and valid destinations for listings a
   assert.match(route, /<HourlyProjectList mode="customer"/);
   assert.match(view, /if \(mode === "customer"\) \{[\s\S]*?href="\/services\?hourly=1"[\s\S]*?Find an hourly service/);
   assert.match(view, /href="\/account#my-bookings">View bookings/);
-  assert.match(source("app/account/page.tsx"), /id="my-bookings"[\s\S]*?My bookings/);
+  assert.match(source("app/account/page.tsx"), /id="my-bookings"[\s\S]*?CustomerAccountNavigation/);
+  assert.match(source("app/account/customer-account-navigation.tsx"), /href="\/account#my-bookings"[^>]*><UiIcon name="bookings" \/>My bookings/);
   assert.match(view, /projects\?\.length === 0 && !error/);
 });
 
