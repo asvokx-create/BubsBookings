@@ -38,7 +38,9 @@ test("application shells and messages use bounded wide-screen layouts", () => {
   const messages = read("components", "messaging-center.tsx");
   const css = read("app", "globals.css");
 
-  assert.match(account, /dashboard-container/);
+  const accountCss = read("app", "account", "account-home.module.css");
+  assert.match(account, /className=\{styles\.shell\}/);
+  assert.match(accountCss, /\.headerInner, \.shell \{[^}]*max-width: 100rem;[^}]*margin-inline: auto;/);
   assert.match(admin, /dashboard-container/);
   assert.match(provider, /dashboard-shell dashboard-container/);
   assert.match(messages, /message-bubble/);
@@ -153,7 +155,7 @@ test("the reusable support action keeps card spacing and a full touch target", (
   const account = read("app", "account", "page.tsx");
 
   assert.match(supportButton, /inline-flex min-h-11 items-center justify-center/);
-  assert.match(account, /ContactSupportButton className="mt-4/);
+  assert.match(account, /ContactSupportButton className=\{`\$\{styles\.bookButton\} mt-4`\}/);
 });
 
 

@@ -67,7 +67,6 @@ test("navigation history is tracked globally and BackButton is limited to nested
     ["app", "account", "bookings", "[bookingId]", "page.tsx"],
     ["app", "provider", "dashboard", "bookings", "[bookingId]", "page.tsx"],
     ["app", "providers", "[slug]", "page.tsx"],
-    ["app", "account", "calendar", "page.tsx"],
     ["app", "account", "requests", "page.tsx"],
     ["app", "companies", "[slug]", "page.tsx"],
     ["app", "guides", "[slug]", "page.tsx"],
@@ -94,4 +93,13 @@ test("mobile conversation view exposes a full-size contextual return control", (
   assert.match(messaging, /<span className="back-button-label">Messages<\/span>/);
   assert.match(messaging, /min-h-11/);
   assert.match(messaging, /lg:hidden/);
+});
+
+
+test("the customer calendar uses account navigation instead of a browser-history back action", () => {
+  const calendar = read("app", "account", "calendar", "customer-calendar-page.tsx");
+  const nav = read("app", "account", "customer-account-navigation.tsx");
+  assert.match(calendar, /<CustomerAccountNavigation active="\/account\/calendar"/);
+  assert.match(nav, /href="\/account#my-bookings"/);
+  assert.doesNotMatch(calendar, /BackButton/);
 });
