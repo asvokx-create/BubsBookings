@@ -13,6 +13,7 @@ type Profile = { publicSlug: string; visible: boolean; businessName: string; abo
 
 export default function ProviderProfileEditor() {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [specialtiesDraft, setSpecialtiesDraft] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,15 +35,36 @@ export default function ProviderProfileEditor() {
     }).catch(() => { if (active) { setError("Could not load your public profile."); setLoading(false); } });
     return () => { active = false; };
   }, []);
-  const completion = useMemo(() => profile ? [Boolean(profile.profileImageUrl), profile.about.length >= 80, profile.specialties.length > 0, profile.languages.length > 0, profile.portfolio.length > 0].filter(Boolean).length : 0, [profile]);
+  const hasSpecialties = specialtiesDraft === null
+    ? Boolean(profile?.specialties.length)
+    : specialtiesDraft.split(",").some((item) => Boolean(item.trim()));
+  const completion = useMemo(() => profile ? [Boolean(profile.profileImageUrl), profile.about.length >= 80, hasSpecialties, profile.languages.length > 0, profile.portfolio.length > 0].filter(Boolean).length : 0, [profile, hasSpecialties]);
 
   async function save(event: FormEvent) {
     event.preventDefault(); if (!profile) return;
-    setSaving(true); setError(""); setMessage("");
-    const response = await fetch("/api/providers/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile) });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) setError(data.error || "Could not save your profile."); else setMessage("Public profile saved.");
-    setSaving(false);
+    setError(""); setMessage("");
+    const specialties = specialtiesDraft === null
+      ? profile.specialties
+      : [...new Set(specialtiesDraft.split(",").map((item) => item.trim()).filter(Boolean))];
+    if (specialtiesDraft !== null && (specialties.length > PROVIDER_PROFILE_LIMITS.specialties || specialties.some((item) => item.length > PROVIDER_PROFILE_LIMITS.specialty))) {
+      setError(`Enter up to ${PROVIDER_PROFILE_LIMITS.specialties} specialties, each up to ${PROVIDER_PROFILE_LIMITS.specialty} characters.`);
+      return;
+    }
+    setSaving(true);
+    try {
+      const response = await fetch("/api/providers/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...profile, specialties }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) setError(data.error || "Could not save your profile.");
+      else {
+        setProfile((current) => current ? { ...current, specialties } : current);
+        setSpecialtiesDraft((current) => current === specialtiesDraft ? null : current);
+        setMessage("Public profile saved.");
+      }
+    } catch {
+      setError("Could not save your profile. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function toggle(key: "languages" | "highlights", value: string) {
@@ -82,11 +104,11 @@ export default function ProviderProfileEditor() {
 
   return <div className="space-y-6">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-semibold text-[#687a70]">Your public presence</p><h1 className="mt-1 text-3xl font-bold tracking-[-.04em] sm:text-4xl">Public provider profile</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#687a70]">Help customers understand your business before they message or book.</p></div><div className="flex flex-wrap gap-2"><ListingShareButton providerSlug={profile.publicSlug} title={profile.businessName} /><Link href={`/providers/${profile.publicSlug}?preview=owner`} target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#183126] px-5 py-2.5 text-sm font-bold text-white">View my page<UiIcon name="external-link" className="h-4 w-4" /></Link></div></div>
-    <section className="rounded-[2rem] border border-[#183126]/10 bg-white p-6 sm:p-8"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Profile checklist</h2><p className="mt-1 text-sm text-[#718078]">Optional guidance, not a ranking score.</p></div><span className="rounded-full bg-[#edf2e9] px-4 py-2 text-sm font-bold">{completion} of 5 added</span></div><ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-5">{[[profile.profileImageUrl, "Profile image"], [profile.about.length >= 80, "About details"], [profile.specialties.length, "Specialties"], [profile.languages.length, "Languages"], [profile.portfolio.length, "Portfolio work"]].map(([done, label]) => <li key={String(label)} className="rounded-xl bg-[#f5f5ef] p-3"><span aria-hidden="true">{done ? "✓" : "○"}</span> {label}</li>)}</ul></section>
+    <section className="rounded-[2rem] border border-[#183126]/10 bg-white p-6 sm:p-8"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Profile checklist</h2><p className="mt-1 text-sm text-[#718078]">Optional guidance, not a ranking score.</p></div><span className="rounded-full bg-[#edf2e9] px-4 py-2 text-sm font-bold">{completion} of 5 added</span></div><ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-5">{[[profile.profileImageUrl, "Profile image"], [profile.about.length >= 80, "About details"], [hasSpecialties, "Specialties"], [profile.languages.length, "Languages"], [profile.portfolio.length, "Portfolio work"]].map(([done, label]) => <li key={String(label)} className="rounded-xl bg-[#f5f5ef] p-3"><span aria-hidden="true">{done ? "✓" : "○"}</span> {label}</li>)}</ul></section>
     <form onSubmit={save} className="rounded-[2rem] border border-[#183126]/10 bg-white p-6 sm:p-8"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-bold">Profile details</h2><p className="mt-1 text-sm text-[#718078]">Your name and profile image come from your account settings.</p></div><Link href="/account/settings" className="text-sm font-bold underline decoration-[#c7bb41] decoration-2 underline-offset-4">Manage profile image</Link></div>
       <label className="mt-6 block"><span className="font-bold">About your business</span><textarea value={profile.about} maxLength={PROVIDER_PROFILE_LIMITS.about} onChange={(event) => setProfile({ ...profile, about: event.target.value })} rows={6} className="mt-2 w-full rounded-2xl border border-[#183126]/15 bg-white px-4 py-3 outline-none focus:border-[#557463] focus:ring-4 focus:ring-[#557463]/15" /><span className="mt-1 block text-right text-xs text-[#718078]">{profile.about.length}/{PROVIDER_PROFILE_LIMITS.about}</span></label>
       <div className="mt-5 grid gap-4 sm:grid-cols-[12rem_1fr]"><label><span className="font-bold">Years of experience</span><input type="number" min="0" max="80" value={profile.yearsExperience ?? ""} onChange={(event) => setProfile({ ...profile, yearsExperience: event.target.value === "" ? null : Number(event.target.value) })} className="mt-2 w-full rounded-xl border border-[#183126]/15 px-4 py-3" /></label><label><span className="font-bold">Experience summary</span><textarea value={profile.experienceSummary} maxLength={PROVIDER_PROFILE_LIMITS.experience} onChange={(event) => setProfile({ ...profile, experienceSummary: event.target.value })} rows={3} className="mt-2 w-full rounded-xl border border-[#183126]/15 px-4 py-3" /></label></div>
-      <label className="mt-5 block"><span className="font-bold">Specialties</span><span className="ml-2 text-xs text-[#718078]">Separate with commas, up to {PROVIDER_PROFILE_LIMITS.specialties}</span><input value={profile.specialties.join(", ")} onChange={(event) => setProfile({ ...profile, specialties: event.target.value.split(",").map((item) => item.trim()).filter(Boolean).slice(0, PROVIDER_PROFILE_LIMITS.specialties) })} placeholder="Interior detailing, paint correction" className="mt-2 w-full rounded-xl border border-[#183126]/15 px-4 py-3" /></label>
+      <label className="mt-5 block"><span className="font-bold">Specialties</span><span className="ml-2 text-xs text-[#718078]">Separate with commas, up to {PROVIDER_PROFILE_LIMITS.specialties}</span><input value={specialtiesDraft ?? profile.specialties.join(", ")} onChange={(event) => setSpecialtiesDraft(event.target.value)} placeholder="Interior detailing, paint correction" className="mt-2 w-full rounded-xl border border-[#183126]/15 px-4 py-3" /></label>
       <ChoiceGroup title="Languages" values={profile.options.languages} selected={profile.languages} onToggle={(value) => toggle("languages", value)} />
       <ChoiceGroup title="Business highlights" values={profile.options.highlights} selected={profile.highlights} onToggle={(value) => toggle("highlights", value)} />
       <label className="mt-6 flex items-start gap-3 rounded-2xl bg-[#f5f5ef] p-4"><input type="checkbox" checked={profile.visible} onChange={(event) => setProfile({ ...profile, visible: event.target.checked })} className="mt-1 h-5 w-5" /><span><strong className="block">Show my public profile</strong><span className="text-sm text-[#718078]">Turning this off removes the profile from public pages and search engines. Your service listings remain managed separately.</span></span></label>
