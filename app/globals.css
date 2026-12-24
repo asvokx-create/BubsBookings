@@ -3661,6 +3661,14 @@ html[data-theme="dark"] .legal-page :where(section, article, aside)[class*="bg-w
     flex: 1 1 9rem;
   }
 
+  /* Welcome cards stack vertically on phones: a 9rem flex basis becomes height. */
+  .admin-account-dialog .admin-welcome-action {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    min-height: 2.75rem;
+    max-width: 100%;
+  }
+
   [role="dialog"] .booking-calendar-header {
     flex-wrap: nowrap;
   }

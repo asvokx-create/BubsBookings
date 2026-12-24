@@ -103,3 +103,15 @@ test("admin support actions use a labeled dialog and disclose customer-visible r
   assert.match(support, /savingRef\.current/);
   assert.match(support, /role="alert"/);
 });
+
+test("account and provider welcome buttons keep a compact touch target in stacked phone cards", () => {
+  const dashboard = read("components", "admin-dashboard.tsx");
+  const css = read("app", "globals.css");
+  assert.match(dashboard, /onClick=\{\(\) => void sendWelcomeEmail\(\)\} className="admin-welcome-action /);
+  assert.match(dashboard, /onClick=\{\(\) => void retryProviderWelcome\(\)\} className="admin-welcome-action /);
+  assert.match(dashboard, /disabled=\{welcomeBusy \|\| welcomeSent\}/);
+  const mobile = css.slice(css.indexOf("/* Mobile application ergonomics"));
+  assert.match(mobile, /@media \(max-width: 640px\)/);
+  assert.match(mobile, /\[role="dialog"\][^\n]*> button \{\s*flex: 1 1 9rem;\s*\}/);
+  assert.match(mobile, /\.admin-account-dialog \.admin-welcome-action \{\s*flex: 0 0 auto;\s*align-self: flex-start;\s*min-height: 2\.75rem;\s*max-width: 100%;\s*\}/);
+});
